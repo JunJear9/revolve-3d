@@ -1,18 +1,20 @@
-/* Revolve-3D v3 · stylesheet. Dusty mint and off-white palette. Light is the default; the Theme button
+/* Revolve-3D v3 · stylesheet. Mint #B3D1C5 and off-white #F7F3EC palette. Light is the default; the Theme button
    sets data-theme to switch, and without a choice the system setting decides. Mobile first. */
 
 :root {
   color-scheme: light;
-  --bg: #f7f5f0;
+  --bg: #F7F3EC;
   --grid: #e2e9e3;
   --card: #fffefb;
   --fg: #2f3a35;
   --mut: #66726c;
   --line: #cbd8cf;          /* card and input borders */
   --in: #edf2ee;            /* inputs, graph and canvas backgrounds */
-  --ac: #537f6e;            /* dusty mint: the region, the solid and the main buttons */
-  --ac-2: #3d6556;          /* darker mint for text and links */
-  --ac-soft: rgba(83, 127, 110, .13);
+  --ac: #B3D1C5;            /* mint: the region, the solid and the main buttons */
+  --ac-2: #3d6556;          /* deeper green for text and links */
+  --ac-deep: #97BFAE;       /* button hover */
+  --on-ac: #1f2a25;         /* text on mint fills (dark ink works in both themes) */
+  --ac-soft: rgba(179, 209, 197, .30);
   --p2: #6f8294;
   --p2-soft: rgba(111, 130, 148, .13);
   --vi: #8c7289;            /* violet: the second boundary and f(t) */
@@ -45,8 +47,8 @@
   --mut: #b5aca1;
   --line: #4a443f;
   --in: #292623;
-  --ac-2: #b9d8c9;
-  --ac-soft: rgba(83, 127, 110, .18);
+  --ac-2: #B3D1C5;
+  --ac-soft: rgba(179, 209, 197, .20);
   --p2: #8ea1b3;
   --p2-soft: rgba(142, 161, 179, .18);
   --vi-soft: rgba(176, 154, 174, .18);
@@ -73,8 +75,8 @@
     --mut: #b5aca1;
     --line: #4a443f;
     --in: #292623;
-    --ac-2: #b9d8c9;
-    --ac-soft: rgba(83, 127, 110, .18);
+    --ac-2: #B3D1C5;
+    --ac-soft: rgba(179, 209, 197, .20);
     --p2: #8ea1b3;
     --p2-soft: rgba(142, 161, 179, .18);
     --vi-soft: rgba(176, 154, 174, .18);
@@ -147,7 +149,7 @@ sub { vertical-align: sub; }
 .brand { display: flex; align-items: center; gap: 10px; color: var(--fg); text-decoration: none; min-width: 0; }
 .logo {
   width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; flex: 0 0 auto;
-  background: var(--ac); font: 700 1.2rem var(--serif); color: #fff;
+  background: var(--ac); font: 700 1.2rem var(--serif); color: var(--on-ac);
 }
 .brand-text { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; }
 .brand-text strong { font: 700 1.05rem var(--serif); letter-spacing: .2px; }
@@ -159,7 +161,7 @@ sub { vertical-align: sub; }
   font: 600 .85rem var(--sans); color: var(--mut); background: transparent; border: 0;
   padding: 6px 12px; border-radius: 999px; cursor: pointer; min-width: 44px; min-height: 36px;
 }
-.lang button[aria-pressed="true"] { background: var(--ac); color: #fff; }
+.lang button[aria-pressed="true"] { background: var(--ac); color: var(--on-ac); }
 
 .nav { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; scrollbar-width: none; }
 .nav::-webkit-scrollbar { display: none; }
@@ -169,10 +171,10 @@ sub { vertical-align: sub; }
   border: 1.5px solid var(--ac); background: transparent;
 }
 .nav a:hover { background: var(--ac-soft); }
-.nav a[aria-current="page"] { color: #fff; background: var(--ac); }
+.nav a[aria-current="page"] { color: var(--on-ac); background: var(--ac); }
 .subnav { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
 .subnav a { padding: 7px 14px; border: 1.5px solid var(--ac); border-radius: 999px; color: var(--ac-2); text-decoration: none; font-weight: 600; font-size: .95rem; }
-.subnav a[aria-current="page"] { background: var(--ac); color: #fff; }
+.subnav a[aria-current="page"] { background: var(--ac); color: var(--on-ac); }
 
 /* ---- Common blocks ---- */
 .banner {
@@ -188,9 +190,9 @@ sub { vertical-align: sub; }
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   font: 600 .98rem var(--sans); text-decoration: none; cursor: pointer;
   min-height: 44px; padding: 10px 18px; border-radius: 12px; border: 1px solid transparent;
-  background: var(--ac); color: #fff; transition: background .15s, transform .05s;
+  background: var(--ac); color: var(--on-ac); transition: background .15s, transform .05s;
 }
-.btn:hover { background: var(--ac-2); text-decoration: none; }
+.btn:hover { background: var(--ac-deep); text-decoration: none; }
 .btn:active { transform: translateY(1px); }
 .btn:disabled { opacity: .5; cursor: not-allowed; }
 .btn.alt { background: transparent; color: var(--ac-2); border: 1.5px solid var(--ac); }
@@ -215,7 +217,7 @@ input[type="radio"], input[type="checkbox"] { accent-color: var(--ac); width: 18
 
 /* ---- Home ---- */
 .hero {
-  background: linear-gradient(135deg, rgba(83, 127, 110, .14), rgba(140, 114, 137, .12)), var(--card);
+  background: linear-gradient(135deg, rgba(179, 209, 197, .40), rgba(140, 114, 137, .12)), var(--card);
   border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow);
   padding: 26px 22px; margin: 6px 0 14px;
 }
@@ -226,7 +228,7 @@ input[type="radio"], input[type="checkbox"] { accent-color: var(--ac); width: 18
 .feature h3 { margin-top: 6px; }
 .badge {
   width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
-  background: var(--ac); color: #fff; font-weight: 700; font-family: var(--serif);
+  background: var(--ac); color: var(--on-ac); font-weight: 700; font-family: var(--serif);
 }
 .class-steps { padding-left: 1.2em; margin: .4em 0; }
 .class-steps li { margin: .5em 0; }
@@ -253,7 +255,7 @@ details.formula > *:not(summary) { margin-left: 18px; margin-right: 18px; }
 details.formula > *:last-child { margin-bottom: 18px; }
 details.formula > summary:focus-visible { outline-offset: -3px; }
 .eq {
-  font-family: var(--math); font-size: 1.12rem; background: rgba(83, 127, 110, .07);
+  font-family: var(--math); font-size: 1.12rem; background: rgba(179, 209, 197, .22);
   border-left: 4px solid var(--ac); padding: 10px 12px; border-radius: 8px; overflow-x: auto;
 }
 .slider { font-weight: 600; margin: 12px 0 4px; }
@@ -349,7 +351,7 @@ ol.steps { list-style: none; padding: 0; margin: 0; }
   width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 700;
   font-size: .9rem; background: var(--bg); border: 2px solid var(--line); color: var(--mut); margin-top: 2px;
 }
-.dot.on { background: var(--ac); border-color: var(--ac); color: #fff; }
+.dot.on { background: var(--ac); border-color: var(--ac); color: var(--on-ac); }
 .step.done .dot { background: var(--ok); border-color: var(--ok); color: #fff; }
 .step.locked { opacity: .55; }
 .step.done strong { color: var(--ok); }
@@ -431,3 +433,12 @@ button.opt:disabled { opacity: .45; cursor: default; text-decoration: line-throu
   details.formula > *:not(summary) { display: block !important; }
   .fgwrap { display: none !important; }
 }
+
+/* Simulators: the four steps as tabs, and the step panels under them */
+.steps { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+.step-tab { min-height: 40px; padding: 6px 14px; border: 1.5px solid var(--ac); border-radius: 999px; background: transparent; color: var(--ac-2); font: inherit; font-weight: 600; cursor: pointer; }
+.step-tab[aria-current="step"] { background: var(--ac); color: var(--on-ac); }
+.step-tab:disabled { opacity: .45; cursor: not-allowed; }
+.step-tab:focus-visible { outline: 3px solid var(--ac-2); outline-offset: 2px; }
+.flow { margin-top: 4px; }
+.flow h2.mini { margin-top: 0; }

@@ -16,10 +16,10 @@ Working title: **Revolve-3D**. English and Bahasa Melayu (BM) are both included.
 |---|---|
 | **Home** | Explains the problem and how to use the site in class. |
 | **Formulas** | A volume guide (disk or washer, dx or dy, which radius is R) and 12 integration formulas. Each formula has a slider and a live check: the slope of the answer must equal the original function. |
-| **Volume** | Three sub-pages. **Practice**: six checked steps (variable, method, outer radius, limits, integrand, volume); the 3D solid appears when the problem is solved. **Simulator**: enter any curve (or two), choose the axis and the limits, drag the solid, and check with Simpson's rule. **Quiz**: three parts of five questions. |
-| **Area** | Two sub-pages. **Practice**: five checked steps (variable, upper curve, limits, integrand, area), 2D only, no π. **Quiz**: part 1 is the setup (multiple choice), part 2 is the area as a number. |
+| **Volume** | Three sub-pages. **Practice**: six checked steps (variable, method, outer radius, limits, integrand, volume); the 3D solid appears when the problem is solved. **Simulator**: four steps. (1) Input: any curve (or two), the axis and the limits; about the y-axis, shells (y = f(x)) or disks (x = f(y)). (2) Intersections: where the curves meet, and confirm the limits. (3) Formula: pick the outer curve (disks) or the upper curve (shells), then see the working. (4) 3D & Slice: drag the solid, move the slice, and check with Simpson's rule. **Quiz**: three parts of five questions. |
+| **Area** | Three sub-pages. **Simulator**: the same four steps (Input, Intersections, Formula, 2D Area & Slice), with a strip of width dx, no π. **Practice**: five checked steps (variable, upper curve, limits, integrand, area), 2D only. **Quiz**: part 1 is the setup (multiple choice), part 2 is the area as a number. |
 
-The language switch (EN / BM) is at the top right. The choice is remembered on the device. The Theme button switches between the light theme (off-white with dusty mint green) and the dark theme.
+The language switch (EN / BM) is at the top right. The choice is remembered on the device. The Theme button switches between the light theme (off-white #F7F3EC with mint #B3D1C5) and the dark theme.
 
 ## Using it in class
 
@@ -33,7 +33,7 @@ The language switch (EN / BM) is at the top right. The choice is remembered on t
 
 - Volume and Area are separate pages. Each has its own Practice and Quiz. Old links such as `#practice` and `#quiz` still open the Volume pages.
 - New Area Practice and Area Quiz (`js/area.js`).
-- Theme: dusty mint green and off-white. The 3D solid and the buttons use the deeper dusty mint, so white text stays readable.
+- Theme: mint #B3D1C5 and off-white #F7F3EC. Text on mint fills is dark ink, so it stays readable.
 - The tutor prompt (u-substitution and integration by parts) is saved as `docs/tutor-prompt.md`. It is not part of the app's pages. Paste it into Gemini or Claude as a custom instruction.
 
 ## Changes from v1
@@ -54,7 +54,8 @@ js/core.js          all English and BM text, language switch, DOM helper
 js/engine.js        volume engine: polynomial fit, exact working, numerical check
 js/problems.js      the shared volume problem list used by Practice and the Quiz
 js/viewer.js        2D region plot and 3D solid (three.js)
-js/simulator.js     Simulator page
+js/simulator.js     Volume Simulator page (four steps; disks, washers and shells)
+js/area-simulator.js Area Simulator page (four steps; 2D strip)
 js/practice.js      Volume practice (six checked steps)
 js/quiz.js          Volume quiz (three parts)
 js/area.js          Area practice and Area quiz (2D only)
@@ -67,6 +68,7 @@ vendor/             three.js r128 and math.js 12.4.1 (licences included)
 ## Limits
 
 - The step-by-step working covers polynomials up to degree 4, a single c·eᵏˣ term and a single c·ln x term. Other functions show the numerical volume only, and the site says so.
+- The Simulator's shell and area working covers polynomial curves only. Other functions show the numerical result.
 - Area practice and quiz use polynomial boundaries whose area is a rational number. The semicircle problem is left out because its area contains π.
 - The 3D view needs WebGL. Without it, the 2D views still work and a notice appears.
 

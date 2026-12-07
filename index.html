@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description" content="Revolve-3D: an interactive teaching aid for volumes of revolution and areas between curves (Matriculation Mathematics). English and Bahasa Melayu.">
-  <meta name="theme-color" content="#f7f5f0">
+  <meta name="theme-color" content="#F7F3EC">
   <title>Revolve-3D · Solids of Revolution</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23537f6e'/%3E%3Cellipse cx='16' cy='16' rx='10' ry='5' fill='none' stroke='%23b9d8c9' stroke-width='3'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23B3D1C5'/%3E%3Cellipse cx='16' cy='16' rx='10' ry='5' fill='none' stroke='%23F7F3EC' stroke-width='3'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -136,53 +136,89 @@
       <section id="simulator" class="sub" data-sub hidden>
         <h1 tabindex="-1" data-i18n="sim.title">Simulator</h1>
         <p class="lead" data-i18n="sim.intro"></p>
-        <div class="split">
-          <div class="card controls">
-            <div class="row2">
-              <label><span data-i18n="sim.example">Example</span>
-                <select id="sim-pre"></select></label>
-              <label><span data-i18n="sim.axis">Revolve about</span>
-                <select id="sim-axis">
-                  <option value="x" data-i18n="sim.axis.x">x-axis</option>
-                  <option value="y" data-i18n="sim.axis.y">y-axis</option>
-                </select></label>
-            </div>
-            <label><span id="sim-fl">y =</span>
-              <input id="sim-f" type="text" value="x²" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
-            <label><span id="sim-gl">Inner curve (optional) y =</span>
-              <input id="sim-g" type="text" placeholder="Leave empty for a disk" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
-            <div class="row2">
-              <label><span data-i18n="sim.from">From</span>
-                <input id="sim-a" type="number" step="any" value="0"></label>
-              <label><span data-i18n="sim.to">To</span>
-                <input id="sim-b" type="number" step="any" value="2"></label>
-            </div>
-            <p id="sim-preview" class="eq mut"></p>
-            <p class="mut small" data-i18n="sim.symbols">Symbols</p>
-            <div id="sim-keys" class="keys"></div>
-            <p id="sim-msg" class="warn" role="alert"></p>
-          </div>
+        <nav class="steps" aria-label="Steps">
+          <button id="sim-tab1" class="step-tab" type="button" data-i18n="flow.step1">1 Input</button>
+          <button id="sim-tab2" class="step-tab" type="button" data-i18n="flow.step2">2 Intersections</button>
+          <button id="sim-tab3" class="step-tab" type="button" data-i18n="flow.step3">3 Formula</button>
+          <button id="sim-tab4" class="step-tab" type="button" data-i18n="flow.step4">4 3D &amp; Slice</button>
+        </nav>
 
-          <div class="card">
-            <canvas id="sim-3d" class="view3d" role="img" aria-label="3D solid"></canvas>
-            <p class="mut" data-i18n="sim.drag">Drag the solid to turn it.</p>
-            <div class="sliders">
-              <label><span data-i18n="sim.rotation">Rotation</span> <output id="sim-ro">360°</output>
-                <input id="sim-rot" type="range" min="0" max="360" value="360"></label>
-              <label><span data-i18n="sim.slice">Slice position</span> <output id="sim-so">50%</output>
-                <input id="sim-sl" type="range" min="0" max="100" value="50"></label>
-              <label class="check"><input id="sim-ss" type="checkbox" checked>
-                <span><span data-i18n="sim.showSlice">Show the cross-section</span> (<b id="sim-st">disk</b>)</span></label>
-            </div>
-            <p id="sim-si" class="mut"></p>
+        <div id="sim-s1" class="card controls flow">
+          <div class="row2">
+            <label><span data-i18n="sim.example">Example</span>
+              <select id="sim-pre"></select></label>
+            <label><span data-i18n="sim.axis">Revolve about</span>
+              <select id="sim-axis">
+                <option value="x" data-i18n="sim.axis.x">x-axis</option>
+                <option value="y" data-i18n="sim.axis.y">y-axis</option>
+              </select></label>
+          </div>
+          <div id="sim-method-wrap" hidden>
+            <label><span data-i18n="sim.method">Method</span>
+              <select id="sim-method">
+                <option value="shell" data-i18n="sim.method.shell">Shells: y = f(x)</option>
+                <option value="disk" data-i18n="sim.method.disk">Disks: x = f(y)</option>
+              </select></label>
+          </div>
+          <label><span id="sim-fl">y =</span>
+            <input id="sim-f" type="text" value="x²" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+          <label><span id="sim-gl">Inner curve (optional) y =</span>
+            <input id="sim-g" type="text" placeholder="Leave empty for a disk" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+          <div class="row2">
+            <label><span data-i18n="sim.from">From</span>
+              <input id="sim-a" type="number" step="any" value="0"></label>
+            <label><span data-i18n="sim.to">To</span>
+              <input id="sim-b" type="number" step="any" value="2"></label>
+          </div>
+          <p id="sim-preview" class="eq mut"></p>
+          <p class="mut small" data-i18n="sim.symbols">Symbols</p>
+          <div id="sim-keys" class="keys"></div>
+          <p id="sim-msg" class="warn" role="alert"></p>
+          <div class="btn-row"><button id="sim-next1" class="btn" type="button" data-i18n="flow.find">Find intersections</button></div>
+        </div>
+
+        <div id="sim-s2" class="card flow" hidden>
+          <h2 class="mini" data-i18n="flow.step2">Intersections</h2>
+          <p id="sim-cross" class="lead"></p>
+          <canvas id="sim-2d" class="view2d" role="img" aria-label="Region"></canvas>
+          <div class="btn-row">
+            <button id="sim-back2" class="btn alt" type="button" data-i18n="flow.back">Back</button>
+            <button id="sim-use" class="btn alt" type="button" data-i18n="flow.use" hidden>Use the first and last crossing as limits</button>
+            <button id="sim-confirm" class="btn" type="button" data-i18n="flow.confirm">✓ Confirm Limits</button>
           </div>
         </div>
 
-        <section class="card">
-          <h2 class="mini" data-i18n="sim.region">Region being revolved</h2>
-          <canvas id="sim-2d" class="view2d" role="img" aria-label="Region"></canvas>
-        </section>
-        <section class="card" id="sim-result" aria-live="polite"></section>
+        <div id="sim-s3" class="card flow" hidden>
+          <div id="sim-formula"></div>
+          <div class="btn-row">
+            <button id="sim-back3" class="btn alt" type="button" data-i18n="flow.back">Back</button>
+            <button id="sim-next3" class="btn" type="button" data-i18n="flow.next">Continue</button>
+          </div>
+        </div>
+
+        <div id="sim-s4" class="flow" hidden>
+          <div class="split">
+            <div class="card">
+              <canvas id="sim-3d" class="view3d" role="img" aria-label="3D solid"></canvas>
+              <p class="mut" data-i18n="sim.drag">Drag the solid to turn it.</p>
+              <div class="sliders">
+                <label><span data-i18n="sim.rotation">Rotation</span> <output id="sim-ro">360°</output>
+                  <input id="sim-rot" type="range" min="0" max="360" value="360"></label>
+                <label><span data-i18n="sim.slice">Slice position</span> <output id="sim-so">50%</output>
+                  <input id="sim-sl" type="range" min="0" max="100" value="50"></label>
+                <label class="check"><input id="sim-ss" type="checkbox" checked>
+                  <span><span data-i18n="sim.showSlice">Show the cross-section</span> (<b id="sim-st">disk</b>)</span></label>
+              </div>
+              <p id="sim-si" class="mut"></p>
+            </div>
+            <div class="card">
+              <h2 class="mini" data-i18n="sim.region">Region being revolved</h2>
+              <canvas id="sim-2d4" class="view2d" role="img" aria-label="Region"></canvas>
+            </div>
+          </div>
+          <section class="card" id="sim-result" aria-live="polite"></section>
+          <div class="btn-row"><button id="sim-back4" class="btn alt" type="button" data-i18n="flow.back">Back</button></div>
+        </div>
       </section>
 
       <section id="quiz" class="sub" data-sub hidden>
@@ -200,9 +236,74 @@
     <!-- AREA: practice and quiz -->
     <section id="area" class="page" data-page hidden>
       <nav class="subnav" aria-label="Area">
+        <a href="#area/simulator" data-sub-link="area-simulator" data-i18n="nav.simulator">Simulator</a>
         <a href="#area/practice" data-sub-link="area-practice" data-i18n="nav.practice">Practice</a>
         <a href="#area/quiz" data-sub-link="area-quiz" data-i18n="nav.quiz">Quiz</a>
       </nav>
+
+      <section id="area-simulator" class="sub" data-sub hidden>
+        <h1 tabindex="-1" data-i18n="asim.title">Simulator: area between curves</h1>
+        <p class="lead" data-i18n="asim.intro"></p>
+        <nav class="steps" aria-label="Steps">
+          <button id="asim-tab1" class="step-tab" type="button" data-i18n="flow.step1">1 Input</button>
+          <button id="asim-tab2" class="step-tab" type="button" data-i18n="flow.step2">2 Intersections</button>
+          <button id="asim-tab3" class="step-tab" type="button" data-i18n="flow.step3">3 Formula</button>
+          <button id="asim-tab4" class="step-tab" type="button" data-i18n="flow.step4a">4 2D Area &amp; Slice</button>
+        </nav>
+
+        <div id="asim-s1" class="card controls flow">
+          <label><span data-i18n="sim.example">Example</span>
+            <select id="asim-pre"></select></label>
+          <label><span id="asim-fl">Curve y =</span>
+            <input id="asim-f" type="text" value="2x" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+          <label><span id="asim-gl">Second curve y =</span>
+            <input id="asim-g" type="text" value="x²" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+          <div class="row2">
+            <label><span data-i18n="sim.from">From</span>
+              <input id="asim-a" type="number" step="any" value="0"></label>
+            <label><span data-i18n="sim.to">To</span>
+              <input id="asim-b" type="number" step="any" value="2"></label>
+          </div>
+          <p id="asim-preview" class="eq mut"></p>
+          <p class="mut small" data-i18n="sim.symbols">Symbols</p>
+          <div id="asim-keys" class="keys"></div>
+          <p id="asim-msg" class="warn" role="alert"></p>
+          <div class="btn-row"><button id="asim-next1" class="btn" type="button" data-i18n="flow.find">Find intersections</button></div>
+        </div>
+
+        <div id="asim-s2" class="card flow" hidden>
+          <h2 class="mini" data-i18n="flow.step2">Intersections</h2>
+          <p id="asim-cross" class="lead"></p>
+          <canvas id="asim-2d" class="view2d" role="img" aria-label="Region"></canvas>
+          <div class="btn-row">
+            <button id="asim-back2" class="btn alt" type="button" data-i18n="flow.back">Back</button>
+            <button id="asim-use" class="btn alt" type="button" data-i18n="flow.use" hidden>Use the first and last crossing as limits</button>
+            <button id="asim-confirm" class="btn" type="button" data-i18n="flow.confirm">✓ Confirm Limits</button>
+          </div>
+        </div>
+
+        <div id="asim-s3" class="card flow" hidden>
+          <div id="asim-formula"></div>
+          <div class="btn-row">
+            <button id="asim-back3" class="btn alt" type="button" data-i18n="flow.back">Back</button>
+            <button id="asim-next3" class="btn" type="button" data-i18n="flow.next">Continue</button>
+          </div>
+        </div>
+
+        <div id="asim-s4" class="flow" hidden>
+          <div class="card">
+            <h2 class="mini" data-i18n="sim.region">Region being revolved</h2>
+            <canvas id="asim-2d4" class="view2d" role="img" aria-label="Region"></canvas>
+            <div class="sliders">
+              <label><span data-i18n="sim.slice">Slice position</span> <output id="asim-so">50%</output>
+                <input id="asim-sl" type="range" min="0" max="100" value="50"></label>
+            </div>
+            <p id="asim-si" class="mut"></p>
+          </div>
+          <section class="card" id="asim-result" aria-live="polite"></section>
+          <div class="btn-row"><button id="asim-back4" class="btn alt" type="button" data-i18n="flow.back">Back</button></div>
+        </div>
+      </section>
 
       <section id="area-practice" class="sub" data-sub hidden>
         <h1 tabindex="-1" data-i18n="ar.title">Practice: area between curves</h1>
@@ -249,6 +350,7 @@
   <script src="js/practice.js"></script>
   <script src="js/quiz.js"></script>
   <script src="js/area.js"></script>
+  <script src="js/area-simulator.js"></script>
   <script src="js/formulas.js"></script>
   <script src="js/app.js"></script>
 </body>

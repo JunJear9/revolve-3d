@@ -267,6 +267,38 @@
     return w.steps.map(s => `<div class="lab">${s.label}</div><div class="eq${s.box ? ' box' : ''}">${s.eq}</div>`).join('');
   }
 
+  // Upper and lower boundary as { fn, q } (q: polynomial coefficients, or null). With no second curve the x-axis is the lower one.
+  function sides(s) {
+    const m = (s.a + s.b) / 2;
+    const f = { fn: s.fn, q: classify(s.fn) };
+    const g = { fn: s.gn, q: s.hasG ? classify(s.gn) : { t: 'p', p: [0] } };
+    return s.fn(m) >= s.gn(m) ? { up: f, lo: g } : { up: g, lo: f };
+  }
+
+  // Points in [a, b] where the two curves meet: sign changes of fn − gn (refined by bisection), and exact touches.
+  function crossings(s) {
+    const d = t => s.fn(t) - s.gn(t), N = 400, out = [];
+    const zero = v => Math.abs(v) < 1e-9;
+    if (zero(d(s.a))) out.push(s.a);
+    let p = s.a, dp = d(p);
+    for (let i = 1; i <= N; i++) {
+      const t = s.a + (s.b - s.a) * i / N, dt = d(t);
+      if (zero(dt)) {
+        if (i < N) out.push(t);
+      } else if (isFinite(dp) && isFinite(dt) && !zero(dp) && dp * dt < 0) {
+        let lo = p, hi = t, dl = dp;
+        for (let k = 0; k < 60; k++) {
+          const m = (lo + hi) / 2, dm = d(m);
+          if (dl * dm <= 0) hi = m; else { lo = m; dl = dm; }
+        }
+        out.push((lo + hi) / 2);
+      }
+      p = t; dp = dt;
+    }
+    if (zero(d(s.b))) out.push(s.b);
+    return out;
+  }
+
   // Accepts 2/15, 0.13, 2π/15 (π is read as 1). Returns a number or null.
   function parseAnswer(str) {
     if (str === null || str === undefined || String(str).trim() === '') return null;
@@ -281,7 +313,7 @@
   const engine = {
     fmt, frac, piStr, polyStr, polyExpr, pmul, psub, pint, pev, fitPoly,
     norm, pretty, disp, mk, simpson, makeSpec, buildSpec, coefficient,
-    outerIsFirst, innerExceedsOuter, classify, working, workingHTML, parseAnswer
+    outerIsFirst, innerExceedsOuter, classify, sides, crossings, working, workingHTML, parseAnswer
   };
 
   root.RV = root.RV || {};

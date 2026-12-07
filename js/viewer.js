@@ -47,16 +47,17 @@
       pts.forEach((p, i) => (i ? x.lineTo(X(p), Y(p)) : x.moveTo(X(p), Y(p))));
     };
 
-    // Axes: the rotation axis is drawn red and dashed.
-    const isX = s.ax === 'x';
-    line([x0, 0], [x1, 0], isX ? cssVar('--rd') : cssVar('--bd'), isX ? 2 : 1, isX ? [6, 4] : null);
-    line([0, y0], [0, y1], isX ? cssVar('--bd') : cssVar('--rd'), isX ? 1 : 2, isX ? null : [6, 4]);
+    // Axes: the rotation axis is drawn red and dashed (no red axis when the region is not revolved).
+    const rev = o.revolve === undefined ? s.ax : o.revolve;
+    const rx = rev === 'x', ry = rev === 'y';
+    line([x0, 0], [x1, 0], rx ? cssVar('--rd') : cssVar('--bd'), rx ? 2 : 1, rx ? [6, 4] : null);
+    line([0, y0], [0, y1], ry ? cssVar('--rd') : cssVar('--bd'), ry ? 2 : 1, ry ? [6, 4] : null);
 
     // Filled region: along the first curve, back along the second (or the axis).
     path(F);
     [...G].reverse().forEach(p => x.lineTo(X(p), Y(p)));
     x.closePath();
-    x.fillStyle = 'rgba(83,127,110,.28)';
+    x.fillStyle = 'rgba(179,209,197,.55)';
     x.fill();
 
     const stroke = (pts, color) => {
@@ -167,25 +168,38 @@
         this.render();
         return;
       }
-      const s = this.spec, N = 48, mid = (s.a + s.b) / 2;
+      const s = this.spec, N = 48, shell = !!s.shell;
 
       const ts = Array.from({ length: N + 1 }, (_, i) => s.a + (s.b - s.a) * i / N);
       const ro = ts.map(t => Math.abs(s.fn(t)));
       const ri = ts.map(t => Math.abs(s.gn(t)));
-      const pts = ts.map((t, i) => new THREE.Vector2(ro[i], t - mid));
-      for (let i = N; i >= 0; i--) pts.push(new THREE.Vector2(ri[i], ts[i] - mid));
+      // Disks: (radius, height) with height along the axis. Shells: the region itself, with x as the radius.
+      const prof = shell
+        ? [...ts.map(t => [t, s.fn(t)]), ...ts.map(t => [t, s.gn(t)]).reverse()]
+        : [...ts.map((t, i) => [ro[i], t]), ...ts.map((t, i) => [ri[i], t]).reverse()];
+      const ys = prof.map(p => p[1]);
+      const mid = shell ? (Math.min(...ys) + Math.max(...ys)) / 2 : (s.a + s.b) / 2;
+      const pts = prof.map(p => new THREE.Vector2(p[0], p[1] - mid));
       pts.push(pts[0].clone());
 
       const phi = Math.max(this.opt.rot * Math.PI / 180, 0.001);
       this.pivot.add(new THREE.Mesh(
         new THREE.LatheGeometry(pts, 64, 0, phi),
-        new THREE.MeshPhongMaterial({ color: 0x537f6e, side: THREE.DoubleSide, transparent: true, opacity: 0.8, shininess: 40 })
+        new THREE.MeshPhongMaterial({ color: 0xb3d1c5, side: THREE.DoubleSide, transparent: true, opacity: 0.8, shininess: 40 })
       ));
 
       const maxR = Math.max(...ro, ...ri, 0.1);
-      const L = (s.b - s.a) / 2 + maxR * 0.3 + 0.5;
+      const fit = Math.max(...pts.map(p => Math.hypot(p.x, p.y)), 0.1);
+      const L = shell ? fit + 0.5 : (s.b - s.a) / 2 + maxR * 0.3 + 0.5;
 
-      if (this.opt.showSlice) {
+      if (this.opt.showSlice && shell) {
+        // The slice of a shell is a thin cylinder of radius x between the two curves.
+        const t0 = s.a + (s.b - s.a) * this.opt.slice;
+        this.pivot.add(new THREE.Mesh(
+          new THREE.LatheGeometry([new THREE.Vector2(t0, s.gn(t0) - mid), new THREE.Vector2(t0, s.fn(t0) - mid)], 64, 0, phi),
+          new THREE.MeshBasicMaterial({ color: 0xc99a5b, side: THREE.DoubleSide })
+        ));
+      } else if (this.opt.showSlice) {
         const t0 = s.a + (s.b - s.a) * this.opt.slice;
         const outer = Math.abs(s.fn(t0));
         let inner = Math.abs(s.gn(t0));
@@ -204,8 +218,9 @@
         new THREE.LineBasicMaterial({ color: 0xb5655b })
       ));
 
-      this.pivot.rotation.z = s.ax === 'x' ? -Math.PI / 2 : 0;
-      const ext = Math.max(s.b - s.a, 2 * maxR);
+      // Shells turn about the y-axis, which is the lathe's own axis; x-axis disks are turned into place.
+      this.pivot.rotation.z = s.ax === 'x' && !shell ? -Math.PI / 2 : 0;
+      const ext = shell ? 2 * fit : Math.max(s.b - s.a, 2 * maxR);
       this.cam.position.set(0, 0, ext * 1.9 + 1);
       this.cam.lookAt(0, 0, 0);
       this.resize();

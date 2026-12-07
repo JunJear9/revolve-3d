@@ -56,7 +56,7 @@
     path(F);
     [...G].reverse().forEach(p => x.lineTo(X(p), Y(p)));
     x.closePath();
-    x.fillStyle = 'rgba(102,120,106,.28)';
+    x.fillStyle = 'rgba(83,127,110,.28)';
     x.fill();
 
     const stroke = (pts, color) => {
@@ -179,7 +179,7 @@
       const phi = Math.max(this.opt.rot * Math.PI / 180, 0.001);
       this.pivot.add(new THREE.Mesh(
         new THREE.LatheGeometry(pts, 64, 0, phi),
-        new THREE.MeshPhongMaterial({ color: 0x66786a, side: THREE.DoubleSide, transparent: true, opacity: 0.8, shininess: 40 })
+        new THREE.MeshPhongMaterial({ color: 0x537f6e, side: THREE.DoubleSide, transparent: true, opacity: 0.8, shininess: 40 })
       ));
 
       const maxR = Math.max(...ro, ...ri, 0.1);

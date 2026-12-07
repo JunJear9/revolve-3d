@@ -1,18 +1,18 @@
-/* Revolve-3D v2 · stylesheet. Palette taken from the reference file. Light is the default; the Theme button
+/* Revolve-3D v3 · stylesheet. Dusty mint and off-white palette. Light is the default; the Theme button
    sets data-theme to switch, and without a choice the system setting decides. Mobile first. */
 
 :root {
   color-scheme: light;
-  --bg: #f2efe9;
-  --grid: #e4dfd6;
-  --card: #ffffff;
-  --fg: #3d3a36;
-  --mut: #6f6962;
-  --line: #d6cfc4;          /* card and input borders */
-  --in: #ebe6dd;            /* inputs, graph and canvas backgrounds */
-  --ac: #66786a;            /* teal: the region, the solid and the main buttons */
-  --ac-2: #4f5d52;          /* darker teal for text and links */
-  --ac-soft: rgba(102, 120, 106, .13);
+  --bg: #f7f5f0;
+  --grid: #e2e9e3;
+  --card: #fffefb;
+  --fg: #2f3a35;
+  --mut: #66726c;
+  --line: #cbd8cf;          /* card and input borders */
+  --in: #edf2ee;            /* inputs, graph and canvas backgrounds */
+  --ac: #537f6e;            /* dusty mint: the region, the solid and the main buttons */
+  --ac-2: #3d6556;          /* darker mint for text and links */
+  --ac-soft: rgba(83, 127, 110, .13);
   --p2: #6f8294;
   --p2-soft: rgba(111, 130, 148, .13);
   --vi: #8c7289;            /* violet: the second boundary and f(t) */
@@ -45,8 +45,8 @@
   --mut: #b5aca1;
   --line: #4a443f;
   --in: #292623;
-  --ac-2: #b7c7b1;
-  --ac-soft: rgba(102, 120, 106, .18);
+  --ac-2: #b9d8c9;
+  --ac-soft: rgba(83, 127, 110, .18);
   --p2: #8ea1b3;
   --p2-soft: rgba(142, 161, 179, .18);
   --vi-soft: rgba(176, 154, 174, .18);
@@ -73,8 +73,8 @@
     --mut: #b5aca1;
     --line: #4a443f;
     --in: #292623;
-    --ac-2: #b7c7b1;
-    --ac-soft: rgba(102, 120, 106, .18);
+    --ac-2: #b9d8c9;
+    --ac-soft: rgba(83, 127, 110, .18);
     --p2: #8ea1b3;
     --p2-soft: rgba(142, 161, 179, .18);
     --vi-soft: rgba(176, 154, 174, .18);
@@ -164,12 +164,15 @@ sub { vertical-align: sub; }
 .nav { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; scrollbar-width: none; }
 .nav::-webkit-scrollbar { display: none; }
 .nav a {
-  color: var(--ac); text-decoration: none; font-weight: 600; font-size: .95rem;
+  color: var(--ac-2); text-decoration: none; font-weight: 600; font-size: .95rem;
   padding: 8px 14px; border-radius: 10px; white-space: nowrap; min-height: 40px; display: inline-flex; align-items: center;
   border: 1.5px solid var(--ac); background: transparent;
 }
 .nav a:hover { background: var(--ac-soft); }
 .nav a[aria-current="page"] { color: #fff; background: var(--ac); }
+.subnav { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
+.subnav a { padding: 7px 14px; border: 1.5px solid var(--ac); border-radius: 999px; color: var(--ac-2); text-decoration: none; font-weight: 600; font-size: .95rem; }
+.subnav a[aria-current="page"] { background: var(--ac); color: #fff; }
 
 /* ---- Common blocks ---- */
 .banner {
@@ -190,8 +193,8 @@ sub { vertical-align: sub; }
 .btn:hover { background: var(--ac-2); text-decoration: none; }
 .btn:active { transform: translateY(1px); }
 .btn:disabled { opacity: .5; cursor: not-allowed; }
-.btn.alt { background: transparent; color: var(--ac); border: 1.5px solid var(--ac); }
-.btn.alt:hover { background: var(--ac-soft); border-color: var(--ac); color: var(--ac); }
+.btn.alt { background: transparent; color: var(--ac-2); border: 1.5px solid var(--ac); }
+.btn.alt:hover { background: var(--ac-soft); border-color: var(--ac); color: var(--ac-2); }
 .btn.alt.on { border-color: var(--ac); color: var(--ac-2); box-shadow: inset 0 0 0 2px var(--ac); }
 .btn.sm { min-height: 38px; padding: 6px 14px; font-size: .9rem; }
 .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
@@ -212,7 +215,7 @@ input[type="radio"], input[type="checkbox"] { accent-color: var(--ac); width: 18
 
 /* ---- Home ---- */
 .hero {
-  background: linear-gradient(135deg, rgba(102, 120, 106, .14), rgba(140, 114, 137, .12)), var(--card);
+  background: linear-gradient(135deg, rgba(83, 127, 110, .14), rgba(140, 114, 137, .12)), var(--card);
   border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow);
   padding: 26px 22px; margin: 6px 0 14px;
 }
@@ -250,7 +253,7 @@ details.formula > *:not(summary) { margin-left: 18px; margin-right: 18px; }
 details.formula > *:last-child { margin-bottom: 18px; }
 details.formula > summary:focus-visible { outline-offset: -3px; }
 .eq {
-  font-family: var(--math); font-size: 1.12rem; background: rgba(102, 120, 106, .07);
+  font-family: var(--math); font-size: 1.12rem; background: rgba(83, 127, 110, .07);
   border-left: 4px solid var(--ac); padding: 10px 12px; border-radius: 8px; overflow-x: auto;
 }
 .slider { font-weight: 600; margin: 12px 0 4px; }

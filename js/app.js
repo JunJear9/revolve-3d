@@ -3,17 +3,25 @@
   'use strict';
 
   const I = RV.i18n, $ = id => document.getElementById(id);
-  const ROUTES = ['home', 'formulas', 'practice', 'simulator', 'quiz'];
-  const MODULES = { formulas: RV.formulas, practice: RV.practice, simulator: RV.simulator, quiz: RV.quiz };
+  // Module names are the ids of the leaf sections (a page, or a sub-page of Volume or Area).
+  const MODULES = {
+    formulas: RV.formulas, practice: RV.practice, simulator: RV.simulator, quiz: RV.quiz,
+    'area-practice': RV.areaPractice, 'area-quiz': RV.areaQuiz
+  };
   const TITLE = { en: 'Revolve-3D · Solids of Revolution', bm: 'Revolve-3D · Pepejal Kisaran' };
   const THEME_KEY = 'revolve3d.theme';
   const started = {};          // module name -> true (ok), false (failed to start)
-  let current = null;
+  let current = null;          // the leaf section being shown
   let bannerKey = null;        // which notice is showing (re-translated on language change)
 
+  // '#volume/quiz' and '#area/practice' pick a sub-page. Old links such as '#quiz' open the Volume page.
   function routeFromHash() {
-    const r = location.hash.replace(/^#\/?/, '');
-    return ROUTES.includes(r) ? r : 'home';
+    const [a, b] = location.hash.replace(/^#\/?/, '').split('/');
+    if (a === 'formulas') return { page: a, leaf: a };
+    if (a === 'area') return { page: a, leaf: 'area-' + (b === 'quiz' ? 'quiz' : 'practice') };
+    if (a === 'volume') return { page: a, leaf: ['simulator', 'quiz'].includes(b) ? b : 'practice' };
+    if (['practice', 'simulator', 'quiz'].includes(a)) return { page: 'volume', leaf: a };
+    return { page: 'home', leaf: 'home' };
   }
 
   function showBanner(key) {
@@ -50,17 +58,22 @@
   }
 
   function go(route, opts) {
-    current = route;
-    document.querySelectorAll('[data-page]').forEach(sec => { sec.hidden = sec.id !== route; });
+    current = route.leaf;
+    document.querySelectorAll('[data-page]').forEach(sec => { sec.hidden = sec.id !== route.page; });
+    document.querySelectorAll('[data-sub]').forEach(sec => { sec.hidden = sec.id !== route.leaf; });
     document.querySelectorAll('[data-route]').forEach(a => {
-      if (a.dataset.route === route) a.setAttribute('aria-current', 'page');
+      if (a.dataset.route === route.page) a.setAttribute('aria-current', 'page');
       else a.removeAttribute('aria-current');
     });
-    callIfReady(route, 'show');
+    document.querySelectorAll('[data-sub-link]').forEach(a => {
+      if (a.dataset.subLink === route.leaf) a.setAttribute('aria-current', 'page');
+      else a.removeAttribute('aria-current');
+    });
+    callIfReady(route.leaf, 'show');
     document.title = TITLE[I.lang];
     if (!opts || opts.scroll !== false) window.scrollTo({ top: 0, behavior: 'auto' });
     if (!opts || opts.focus !== false) {
-      const h1 = document.querySelector(`#${route} h1`);
+      const h1 = document.querySelector(`#${route.leaf} h1`);
       if (h1) h1.focus({ preventScroll: true });
     }
   }
@@ -89,6 +102,7 @@
     callIfReady('formulas', 'redraw');
     callIfReady('simulator', 'refresh');
     callIfReady('practice', 'refresh');
+    callIfReady('area-practice', 'refresh');
   }
 
   function toggleTheme() {
@@ -107,6 +121,8 @@
     start('practice', () => RV.practice.init());
     start('simulator', () => RV.simulator.init());
     start('quiz', () => RV.quiz.init());
+    start('area-practice', () => RV.areaPractice.init());
+    start('area-quiz', () => RV.areaQuiz.init());
 
     if (!libsOK || Object.values(started).includes(false)) showBanner('lib.error');
     else if (!webglAvailable()) showBanner('webgl.error');
@@ -120,7 +136,7 @@
     if (themeBtn) themeBtn.addEventListener('click', toggleTheme);
 
     I.onChange(() => {
-      ['formulas', 'simulator', 'practice', 'quiz'].forEach(name => callIfReady(name, 'render'));
+      ['formulas', 'simulator', 'practice', 'quiz', 'area-practice', 'area-quiz'].forEach(name => callIfReady(name, 'render'));
       if (bannerKey) showBanner(bannerKey);
       document.title = TITLE[I.lang];
     });
@@ -133,7 +149,7 @@
       timer = setTimeout(() => {
         if (current === 'formulas') callIfReady('formulas', 'redraw');
         if (current === 'simulator') callIfReady('simulator', 'refresh');
-        if (current === 'practice') callIfReady('practice', 'refresh');
+        if (current === 'practice' || current === 'area-practice') callIfReady(current, 'refresh');
       }, 150);
     });
 

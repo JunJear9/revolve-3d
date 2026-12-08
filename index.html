@@ -133,91 +133,130 @@
         </div>
       </section>
 
-      <section id="simulator" class="sub" data-sub hidden>
-        <h1 tabindex="-1" data-i18n="sim.title">Simulator</h1>
-        <p class="lead" data-i18n="sim.intro"></p>
-        <nav class="steps" aria-label="Steps">
-          <button id="sim-tab1" class="step-tab" type="button" data-i18n="flow.step1">1 Input</button>
-          <button id="sim-tab2" class="step-tab" type="button" data-i18n="flow.step2">2 Intersections</button>
-          <button id="sim-tab3" class="step-tab" type="button" data-i18n="flow.step3">3 Formula</button>
-          <button id="sim-tab4" class="step-tab" type="button" data-i18n="flow.step4">4 3D &amp; Slice</button>
-        </nav>
+      <section id="simulator" class="sub rev-sim" data-sub hidden>
+        <div class="rs-wrap">
+          <h1 id="vol-title" tabindex="-1">Volume Simulator</h1>
 
-        <div id="sim-s1" class="card controls flow">
-          <div class="row2">
-            <label><span data-i18n="sim.example">Example</span>
-              <select id="sim-pre"></select></label>
-            <label><span data-i18n="sim.axis">Revolve about</span>
-              <select id="sim-axis">
-                <option value="x" data-i18n="sim.axis.x">x-axis</option>
-                <option value="y" data-i18n="sim.axis.y">y-axis</option>
-              </select></label>
+          <div class="rs-modes" role="group" aria-label="Mode">
+            <button id="vol-m1" class="rs-pill" type="button" aria-pressed="true">🧙 Problem Solver</button>
+            <button id="vol-m2" class="rs-pill" type="button" aria-pressed="false">🎯 Reverse Challenge</button>
           </div>
-          <div id="sim-method-wrap" hidden>
-            <label><span data-i18n="sim.method">Method</span>
-              <select id="sim-method">
-                <option value="shell" data-i18n="sim.method.shell">Shells: y = f(x)</option>
-                <option value="disk" data-i18n="sim.method.disk">Disks: x = f(y)</option>
-              </select></label>
-          </div>
-          <label><span id="sim-fl">y =</span>
-            <input id="sim-f" type="text" value="x²" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
-          <label><span id="sim-gl">Inner curve (optional) y =</span>
-            <input id="sim-g" type="text" placeholder="Leave empty for a disk" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
-          <div class="row2">
-            <label><span data-i18n="sim.from">From</span>
-              <input id="sim-a" type="number" step="any" value="0"></label>
-            <label><span data-i18n="sim.to">To</span>
-              <input id="sim-b" type="number" step="any" value="2"></label>
-          </div>
-          <p id="sim-preview" class="eq mut"></p>
-          <p class="mut small" data-i18n="sim.symbols">Symbols</p>
-          <div id="sim-keys" class="keys"></div>
-          <p id="sim-msg" class="warn" role="alert"></p>
-          <div class="btn-row"><button id="sim-next1" class="btn" type="button" data-i18n="flow.find">Find intersections</button></div>
-        </div>
 
-        <div id="sim-s2" class="card flow" hidden>
-          <h2 class="mini" data-i18n="flow.step2">Intersections</h2>
-          <p id="sim-cross" class="lead"></p>
-          <canvas id="sim-2d" class="view2d" role="img" aria-label="Region"></canvas>
-          <div class="btn-row">
-            <button id="sim-back2" class="btn alt" type="button" data-i18n="flow.back">Back</button>
-            <button id="sim-use" class="btn alt" type="button" data-i18n="flow.use" hidden>Use the first and last crossing as limits</button>
-            <button id="sim-confirm" class="btn" type="button" data-i18n="flow.confirm">✓ Confirm Limits</button>
-          </div>
-        </div>
+          <nav class="rs-steps" aria-label="Steps">
+            <button id="vol-c1" class="rs-cell" type="button">1. Input</button>
+            <button id="vol-c2" class="rs-cell" type="button">2. Intersections</button>
+            <button id="vol-c3" class="rs-cell" type="button">3. Formula</button>
+            <button id="vol-c4" class="rs-cell" type="button">4. 3D &amp; Slice</button>
+          </nav>
 
-        <div id="sim-s3" class="card flow" hidden>
-          <div id="sim-formula"></div>
-          <div class="btn-row">
-            <button id="sim-back3" class="btn alt" type="button" data-i18n="flow.back">Back</button>
-            <button id="sim-next3" class="btn" type="button" data-i18n="flow.next">Continue</button>
-          </div>
-        </div>
-
-        <div id="sim-s4" class="flow" hidden>
-          <div class="split">
-            <div class="card">
-              <canvas id="sim-3d" class="view3d" role="img" aria-label="3D solid"></canvas>
-              <p class="mut" data-i18n="sim.drag">Drag the solid to turn it.</p>
-              <div class="sliders">
-                <label><span data-i18n="sim.rotation">Rotation</span> <output id="sim-ro">360°</output>
-                  <input id="sim-rot" type="range" min="0" max="360" value="360"></label>
-                <label><span data-i18n="sim.slice">Slice position</span> <output id="sim-so">50%</output>
-                  <input id="sim-sl" type="range" min="0" max="100" value="50"></label>
-                <label class="check"><input id="sim-ss" type="checkbox" checked>
-                  <span><span data-i18n="sim.showSlice">Show the cross-section</span> (<b id="sim-st">disk</b>)</span></label>
-              </div>
-              <p id="sim-si" class="mut"></p>
+          <section id="vol-target" class="rs-card rs-target" aria-label="Reverse Challenge target" hidden>
+            <div class="rs-row rs-between">
+              <span id="vol-tnum" class="rs-tnum"></span>
+              <span id="vol-match" class="rs-match" aria-live="polite"></span>
             </div>
-            <div class="card">
-              <h2 class="mini" data-i18n="sim.region">Region being revolved</h2>
-              <canvas id="sim-2d4" class="view2d" role="img" aria-label="Region"></canvas>
+            <h2 id="vol-tname"></h2>
+            <p id="vol-tprompt" class="rs-muted"></p>
+            <div id="vol-tlegend" class="rs-legend"></div>
+            <div class="rs-row">
+              <button id="vol-thint-btn" class="rs-pill alt" type="button"></button>
+              <button id="vol-tnext" class="rs-pill primary" type="button" disabled></button>
             </div>
-          </div>
-          <section class="card" id="sim-result" aria-live="polite"></section>
-          <div class="btn-row"><button id="sim-back4" class="btn alt" type="button" data-i18n="flow.back">Back</button></div>
+            <p id="vol-thint" class="rs-hint" hidden></p>
+            <p id="vol-tok" class="rs-ok" hidden></p>
+            <p id="vol-tmsg" class="rs-hint" hidden></p>
+          </section>
+
+          <section id="vol-s1" class="rs-card">
+            <h2 id="vol-h1"></h2>
+            <p id="vol-help1" class="rs-muted"></p>
+            <div class="rs-row">
+              <label class="rs-field"><span id="vol-fl"></span>
+                <input id="vol-f" type="text" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+            </div>
+            <div class="rs-row">
+              <label class="rs-field"><span id="vol-gl"></span>
+                <input id="vol-g" type="text" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+              <button id="vol-q" class="rs-q" type="button" aria-expanded="false" aria-controls="vol-qbox">?</button>
+            </div>
+            <div id="vol-qbox" class="rs-qbox" hidden>
+              <p id="vol-qtext" class="rs-muted"></p>
+              <div id="vol-keys" class="rs-keys"></div>
+            </div>
+            <div class="rs-row">
+              <span id="vol-revlabel" class="rs-lbl"></span>
+              <button id="vol-ax-x" class="rs-pill" type="button" aria-pressed="true">x-axis</button>
+              <button id="vol-ax-y" class="rs-pill" type="button" aria-pressed="false">y-axis</button>
+              <span id="vol-fromlbl" class="rs-lbl"></span>
+              <input id="vol-a" class="rs-lim" type="number" step="any" aria-label="from">
+              <span id="vol-tolbl" class="rs-lbl"></span>
+              <input id="vol-b" class="rs-lim" type="number" step="any" aria-label="to">
+            </div>
+            <div id="vol-yrow" class="rs-row" hidden>
+              <label class="rs-field"><span id="vol-yformlbl"></span>
+                <select id="vol-yform">
+                  <option id="vol-yopt-shell" value="shell"></option>
+                  <option id="vol-yopt-disc" value="disc"></option>
+                </select></label>
+            </div>
+            <p id="vol-pre1" class="rs-eq"></p>
+            <p id="vol-msg1" class="rs-warn" role="alert"></p>
+            <div class="rs-row">
+              <button id="vol-find" class="rs-pill primary" type="button"></button>
+              <button id="vol-manual" class="rs-pill manual" type="button"></button>
+            </div>
+          </section>
+
+          <section id="vol-s2" class="rs-card" hidden>
+            <h2 id="vol-h2"></h2>
+            <p id="vol-cross" class="rs-muted"></p>
+            <p id="vol-pairslbl" class="rs-muted"></p>
+            <div id="vol-pairs" class="rs-row" hidden></div>
+            <canvas id="vol-c2d" class="rs-canvas rs-plot" role="img" aria-label="Curves with intersections"></canvas>
+            <div class="rs-row rs-limits">
+              <label class="rs-field"><span id="vol-a2l"></span>
+                <input id="vol-a2" class="rs-lim" type="number" step="any"></label>
+              <label class="rs-field"><span id="vol-b2l"></span>
+                <input id="vol-b2" class="rs-lim" type="number" step="any"></label>
+            </div>
+            <div class="rs-row">
+              <button id="vol-confirm" class="rs-pill primary" type="button" disabled></button>
+            </div>
+          </section>
+
+          <section id="vol-s3" class="rs-card" hidden>
+            <h2 id="vol-h3"></h2>
+            <div class="rs-row"><span id="vol-badge" class="rs-badge"></span></div>
+            <p id="vol-badgeexp" class="rs-muted"></p>
+            <p id="vol-hint3" class="rs-hint"></p>
+            <div class="rs-plotwrap">
+              <canvas id="vol-c3d" class="rs-canvas rs-plot" role="img" aria-label="Tap a curve"></canvas>
+              <div id="vol-tip" class="rs-tip" role="status" hidden></div>
+            </div>
+            <div id="vol-formula"></div>
+            <section id="vol-res3" class="rs-result" hidden></section>
+          </section>
+
+          <section id="vol-s4" class="rs-card rs-s4">
+            <h2 id="vol-h4"></h2>
+            <label class="rs-slider"><span><span id="vol-sllbl"></span> <output id="vol-so" for="vol-sl"></output></span>
+              <input id="vol-sl" type="range" min="0" max="100" value="50"></label>
+            <div class="rs-pair">
+              <figure class="rs-fig">
+                <figcaption id="vol-cap2d" class="rs-cap"></figcaption>
+                <canvas id="vol-c4d" class="rs-canvas rs-plot" role="img" aria-label="2D region with slice"></canvas>
+              </figure>
+              <figure class="rs-fig">
+                <figcaption id="vol-cap3d" class="rs-cap"></figcaption>
+                <canvas id="vol-solid" class="rs-canvas rs-solid" role="img" aria-label="3D solid of revolution"></canvas>
+                <div class="rs-row">
+                  <button id="vol-reset" class="rs-pill alt" type="button"></button>
+                  <button id="vol-spin" class="rs-pill alt" type="button"></button>
+                </div>
+              </figure>
+            </div>
+            <p id="vol-si" class="rs-readout" aria-live="polite"></p>
+            <section id="vol-res4" class="rs-result" hidden></section>
+          </section>
         </div>
       </section>
 
@@ -241,67 +280,80 @@
         <a href="#area/quiz" data-sub-link="area-quiz" data-i18n="nav.quiz">Quiz</a>
       </nav>
 
-      <section id="area-simulator" class="sub" data-sub hidden>
-        <h1 tabindex="-1" data-i18n="asim.title">Simulator: area between curves</h1>
-        <p class="lead" data-i18n="asim.intro"></p>
-        <nav class="steps" aria-label="Steps">
-          <button id="asim-tab1" class="step-tab" type="button" data-i18n="flow.step1">1 Input</button>
-          <button id="asim-tab2" class="step-tab" type="button" data-i18n="flow.step2">2 Intersections</button>
-          <button id="asim-tab3" class="step-tab" type="button" data-i18n="flow.step3">3 Formula</button>
-          <button id="asim-tab4" class="step-tab" type="button" data-i18n="flow.step4a">4 2D Area &amp; Slice</button>
-        </nav>
+      <section id="area-simulator" class="sub rev-sim" data-sub hidden>
+        <div class="rs-wrap">
+          <h1 id="asim-title" tabindex="-1">Area Simulator</h1>
 
-        <div id="asim-s1" class="card controls flow">
-          <label><span data-i18n="sim.example">Example</span>
-            <select id="asim-pre"></select></label>
-          <label><span id="asim-fl">Curve y =</span>
-            <input id="asim-f" type="text" value="2x" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
-          <label><span id="asim-gl">Second curve y =</span>
-            <input id="asim-g" type="text" value="x²" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
-          <div class="row2">
-            <label><span data-i18n="sim.from">From</span>
-              <input id="asim-a" type="number" step="any" value="0"></label>
-            <label><span data-i18n="sim.to">To</span>
-              <input id="asim-b" type="number" step="any" value="2"></label>
-          </div>
-          <p id="asim-preview" class="eq mut"></p>
-          <p class="mut small" data-i18n="sim.symbols">Symbols</p>
-          <div id="asim-keys" class="keys"></div>
-          <p id="asim-msg" class="warn" role="alert"></p>
-          <div class="btn-row"><button id="asim-next1" class="btn" type="button" data-i18n="flow.find">Find intersections</button></div>
-        </div>
+          <nav class="rs-steps" aria-label="Steps">
+            <button id="asim-c1" class="rs-cell" type="button">1. Input</button>
+            <button id="asim-c2" class="rs-cell" type="button">2. Intersections</button>
+            <button id="asim-c3" class="rs-cell" type="button">3. Formula</button>
+            <button id="asim-c4" class="rs-cell" type="button">4. 2D Area &amp; Slice</button>
+          </nav>
 
-        <div id="asim-s2" class="card flow" hidden>
-          <h2 class="mini" data-i18n="flow.step2">Intersections</h2>
-          <p id="asim-cross" class="lead"></p>
-          <canvas id="asim-2d" class="view2d" role="img" aria-label="Region"></canvas>
-          <div class="btn-row">
-            <button id="asim-back2" class="btn alt" type="button" data-i18n="flow.back">Back</button>
-            <button id="asim-use" class="btn alt" type="button" data-i18n="flow.use" hidden>Use the first and last crossing as limits</button>
-            <button id="asim-confirm" class="btn" type="button" data-i18n="flow.confirm">✓ Confirm Limits</button>
-          </div>
-        </div>
-
-        <div id="asim-s3" class="card flow" hidden>
-          <div id="asim-formula"></div>
-          <div class="btn-row">
-            <button id="asim-back3" class="btn alt" type="button" data-i18n="flow.back">Back</button>
-            <button id="asim-next3" class="btn" type="button" data-i18n="flow.next">Continue</button>
-          </div>
-        </div>
-
-        <div id="asim-s4" class="flow" hidden>
-          <div class="card">
-            <h2 class="mini" data-i18n="sim.region">Region being revolved</h2>
-            <canvas id="asim-2d4" class="view2d" role="img" aria-label="Region"></canvas>
-            <div class="sliders">
-              <label><span data-i18n="sim.slice">Slice position</span> <output id="asim-so">50%</output>
-                <input id="asim-sl" type="range" min="0" max="100" value="50"></label>
+          <section id="asim-s1" class="rs-card">
+            <h2 id="asim-h1"></h2>
+            <p id="asim-help1" class="rs-muted"></p>
+            <div class="rs-row">
+              <label class="rs-field"><span id="asim-fl"></span>
+                <input id="asim-f" type="text" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
             </div>
-            <p id="asim-si" class="mut"></p>
-          </div>
-          <section class="card" id="asim-result" aria-live="polite"></section>
-          <div class="btn-row"><button id="asim-back4" class="btn alt" type="button" data-i18n="flow.back">Back</button></div>
+            <div class="rs-row">
+              <label class="rs-field"><span id="asim-gl"></span>
+                <input id="asim-g" type="text" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+              <button id="asim-q" class="rs-q" type="button" aria-expanded="false" aria-controls="asim-qbox">?</button>
+            </div>
+            <div id="asim-qbox" class="rs-qbox" hidden>
+              <p id="asim-qtext" class="rs-muted"></p>
+              <div id="asim-keys" class="rs-keys"></div>
+            </div>
+            <p id="asim-pre1" class="rs-eq"></p>
+            <p id="asim-msg1" class="rs-warn" role="alert"></p>
+            <div class="rs-row">
+              <button id="asim-find" class="rs-pill primary" type="button"></button>
+              <button id="asim-manual" class="rs-pill manual" type="button"></button>
+            </div>
+          </section>
+
+          <section id="asim-s2" class="rs-card" hidden>
+            <h2 id="asim-h2"></h2>
+            <p id="asim-cross" class="rs-muted"></p>
+            <p id="asim-pairslbl" class="rs-muted"></p>
+            <div id="asim-pairs" class="rs-row" hidden></div>
+            <canvas id="asim-c2d" class="rs-canvas rs-plot" role="img" aria-label="Curves with intersections"></canvas>
+            <div class="rs-row rs-limits">
+              <label class="rs-field"><span id="asim-a2l"></span>
+                <input id="asim-a2" class="rs-lim" type="number" step="any"></label>
+              <label class="rs-field"><span id="asim-b2l"></span>
+                <input id="asim-b2" class="rs-lim" type="number" step="any"></label>
+            </div>
+            <div class="rs-row">
+              <button id="asim-confirm" class="rs-pill primary" type="button" disabled></button>
+            </div>
+          </section>
+
+          <section id="asim-s3" class="rs-card" hidden>
+            <h2 id="asim-h3"></h2>
+            <div class="rs-row"><span id="asim-badge" class="rs-badge"></span></div>
+            <p id="asim-badgeexp" class="rs-muted"></p>
+            <p id="asim-hint3" class="rs-hint"></p>
+            <div class="rs-plotwrap">
+              <canvas id="asim-c3d" class="rs-canvas rs-plot" role="img" aria-label="Tap the curve on top"></canvas>
+              <div id="asim-tip" class="rs-tip" role="status" hidden></div>
+            </div>
+            <div id="asim-formula"></div>
+            <section id="asim-res3" class="rs-result" hidden></section>
+          </section>
+
+          <section id="asim-s4" class="rs-card rs-s4">
+            <h2 id="asim-h4"></h2>
+            <label class="rs-slider"><span><span id="asim-sllbl"></span> <output id="asim-so" for="asim-sl"></output></span>
+              <input id="asim-sl" type="range" min="0" max="100" value="50"></label>
+            <canvas id="asim-c4d" class="rs-canvas rs-plot-lg" role="img" aria-label="Region with slice"></canvas>
+            <p id="asim-explain" class="rs-muted"></p>
+            <p id="asim-si" class="rs-readout" aria-live="polite"></p>
+            <section id="asim-res4" class="rs-result" hidden></section>
+          </section>
         </div>
       </section>
 
@@ -346,6 +398,7 @@
   <script src="js/engine.js"></script>
   <script src="js/problems.js"></script>
   <script src="js/viewer.js"></script>
+  <script src="js/sim-shared.js"></script>
   <script src="js/simulator.js"></script>
   <script src="js/practice.js"></script>
   <script src="js/quiz.js"></script>

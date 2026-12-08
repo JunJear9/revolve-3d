@@ -434,11 +434,82 @@ button.opt:disabled { opacity: .45; cursor: default; text-decoration: line-throu
   .fgwrap { display: none !important; }
 }
 
-/* Simulators: the four steps as tabs, and the step panels under them */
 .steps { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
-.step-tab { min-height: 40px; padding: 6px 14px; border: 1.5px solid var(--ac); border-radius: 999px; background: transparent; color: var(--ac-2); font: inherit; font-weight: 600; cursor: pointer; }
-.step-tab[aria-current="step"] { background: var(--ac); color: var(--on-ac); }
-.step-tab:disabled { opacity: .45; cursor: not-allowed; }
-.step-tab:focus-visible { outline: 3px solid var(--ac-2); outline-offset: 2px; }
-.flow { margin-top: 4px; }
-.flow h2.mini { margin-top: 0; }
+
+/* Simulators (Area and Volume): one dark scrolling page each, scoped to .rev-sim */
+.rev-sim {
+  --bg: #1a1d1c; --card: #262828; --secondary: #323736; --accent: #729d93; --ink: #f0f2f1;
+  --muted: #b0b6b3; --line: #373b39; --blue: #6a8ba5; --peach: #cf9c83; --done: #88a58b;
+  color: var(--ink); background: var(--bg); color-scheme: dark; padding: 8px 14px 40px;
+  font: 400 16px/24px system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+.rev-sim *, .rev-sim *::before, .rev-sim *::after { box-sizing: border-box; }
+.rev-sim .rs-wrap { max-width: 980px; margin: 0 auto; min-width: 0; }
+.rev-sim h1, .rev-sim h2, .rev-sim h3 { font-family: inherit; color: var(--ink); }
+.rev-sim h1 { font-size: 24px; line-height: 36px; font-weight: 700; margin: 8px 0 4px; }
+.rev-sim h2 { font-size: 19px; line-height: 28px; font-weight: 700; margin: 0 0 6px; }
+.rev-sim h3 { font-size: 18px; line-height: 26px; font-weight: 700; margin: 0 0 4px; }
+.rev-sim p { margin: 6px 0; overflow-wrap: anywhere; }
+.rev-sim .rs-muted, .rev-sim .rs-cap { color: var(--muted); font-size: 14px; line-height: 21px; }
+.rev-sim .rs-card { background: var(--card); border-radius: 14px; padding: 14px 16px; margin: 12px 0; box-shadow: 0 4px 20px #00000008; min-width: 0; }
+.rev-sim .rs-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; }
+.rev-sim .rs-between { justify-content: space-between; }
+.rev-sim .rs-field { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; max-width: 100%; }
+.rev-sim .rs-field > span { white-space: nowrap; }
+.rev-sim .rs-lbl { color: var(--ink); }
+.rev-sim input, .rev-sim select { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; height: 36px; padding: 5px 8px; width: 194px; min-width: 0; max-width: 100%; }
+.rev-sim .rs-lim { width: 110px; }
+.rev-sim input[type="range"] { width: 100%; height: 34px; padding: 0; border: 0; background: transparent; accent-color: var(--accent); }
+.rev-sim .rs-field input { flex: 1 1 120px; max-width: 194px; }
+.rev-sim :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.rev-sim button { font: inherit; color: var(--ink); background: var(--secondary); border: 0; border-radius: 999px; min-height: 40px; padding: 8px 16px; cursor: pointer; }
+.rev-sim button:disabled { opacity: .45; cursor: default; }
+.rev-sim .rs-pill.on, .rev-sim .rs-pill[aria-pressed="true"], .rev-sim .primary { background: var(--accent); color: #fff; }
+.rev-sim .rs-pill.alt { background: transparent; border: 1px solid var(--accent); }
+.rev-sim .manual { min-height: 26px; padding: 4px 10px; font-size: 12px; line-height: 18px; }
+.rev-sim .rs-q { min-height: 36px; width: 36px; padding: 0; }
+.rev-sim .rs-modes { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 8px; }
+.rev-sim .rs-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 8px 0; }
+.rev-sim .rs-cell { min-height: 0; margin: 0; padding: 8px 4px; border-radius: 8px; background: var(--card); color: var(--muted); font-size: 12px; line-height: 18px; hyphens: auto; overflow-wrap: anywhere; text-align: center; }
+.rev-sim .rs-cell.on { background: var(--accent); color: #fff; }
+.rev-sim .rs-cell.done { color: var(--done); font-weight: 600; }
+.rev-sim .rs-formula, .rev-sim .rs-eq { font: 19px/1.6 Georgia, "Times New Roman", serif; margin: 10px 0; overflow-x: auto; }
+.rev-sim .rs-slot { display: inline-block; min-width: 56px; padding: 1px 8px; text-align: center; border: 1px dashed var(--muted); border-radius: 6px; background: var(--secondary); color: var(--muted); }
+.rev-sim .rs-slot.on { border: 1px solid var(--accent); background: #6a8ba526; color: var(--ink); font-weight: 600; }
+.rev-sim .rs-badge { display: inline-block; padding: 4px 12px; border-radius: 999px; background: var(--blue); color: #fff; font-size: 14px; font-weight: 600; }
+.rev-sim .rs-hint, .rev-sim .rs-warn, .rev-sim .rs-ok { border-left: 4px solid var(--peach); background: var(--bg); border-radius: 8px; padding: 10px 12px; margin: 10px 0; }
+.rev-sim .rs-warn { color: #f0c2ad; }
+.rev-sim .rs-hint:empty, .rev-sim .rs-warn:empty { display: none; }
+.rev-sim .rs-ok, .rev-sim .rs-match { color: var(--done); font-weight: 700; }
+.rev-sim .rs-ok { border-left-color: var(--done); }
+.rev-sim .rs-big { font-size: 20px; font-weight: 700; margin: 6px 0; }
+.rev-sim .rs-result { margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: var(--bg); border: 1px solid var(--line); }
+.rev-sim .rs-result h3 { margin-bottom: 0; }
+.rev-sim .rs-details { margin-top: 8px; }
+.rev-sim .rs-details summary { cursor: pointer; color: var(--muted); }
+.rev-sim .rs-working .lab { color: var(--muted); font-size: 13px; line-height: 18px; margin-top: 8px; }
+.rev-sim .rs-working .eq { font: 17px/1.6 Georgia, "Times New Roman", serif; overflow-x: auto; }
+.rev-sim .rs-working .box { border: 1px solid var(--accent); border-radius: 8px; padding: 6px 10px; background: #6a8ba526; }
+.rev-sim .rs-qbox { background: var(--bg); border-radius: 10px; padding: 10px 12px; margin: 6px 0; }
+.rev-sim .rs-keys { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.rev-sim .rs-key { min-height: 34px; padding: 4px 10px; background: var(--secondary); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; }
+.rev-sim .rs-chip { min-height: 32px; padding: 4px 12px; font-size: 13px; background: var(--secondary); }
+.rev-sim .rs-plotwrap { position: relative; }
+.rev-sim .rs-canvas { display: block; width: 100%; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
+.rev-sim .rs-plot { height: 260px; }
+.rev-sim .rs-plot-lg { height: 350px; }
+.rev-sim .rs-solid { height: 300px; cursor: grab; touch-action: none; }
+.rev-sim .rs-solid:active { cursor: grabbing; }
+.rev-sim .rs-tip { position: absolute; transform: translate(-50%, -100%); max-width: 240px; padding: 6px 10px; border-radius: 8px; background: var(--peach); color: #1a1d1c; font-size: 13px; line-height: 18px; pointer-events: none; z-index: 2; }
+.rev-sim .rs-pair { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 12px; }
+.rev-sim .rs-fig { margin: 0; min-width: 0; }
+.rev-sim .rs-slider { display: block; margin: 8px 0; }
+.rev-sim .rs-slider output { font-weight: 700; color: var(--ink); }
+.rev-sim .rs-readout { font-size: 15px; line-height: 22px; }
+.rev-sim .rs-tnum { color: var(--muted); font-size: 14px; }
+.rev-sim .rs-legend { color: var(--muted); font-size: 13px; line-height: 20px; margin: 4px 0 8px; }
+.rev-sim .rs-s4.hot { box-shadow: 0 0 0 2px var(--accent); }
+.rev-sim .il { color: var(--ink); }
+@media (max-width: 640px) { .rev-sim .rs-pair { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 480px) { .rev-sim .rs-steps { gap: 4px; } .rev-sim .rs-cell { padding: 8px 2px; } }
+@media (max-width: 380px) { .rev-sim .rs-cell { font-size: 11px; } }

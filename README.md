@@ -54,7 +54,8 @@ js/core.js          all English and BM text, language switch, DOM helper
 js/engine.js        volume engine: polynomial fit, exact working, numerical check
 js/problems.js      the shared volume problem list used by Practice and the Quiz
 js/viewer.js        2D region plot and 3D solid (three.js)
-js/simulator.js     Volume Simulator page (four steps; disks, washers and shells)
+js/sim-shared.js    shared simulator maths, plots, tap picking and the shape match
+js/simulator.js     Volume Simulator page (four steps, Reverse Challenge; disks, washers and shells)
 js/area-simulator.js Area Simulator page (four steps; 2D strip)
 js/practice.js      Volume practice (six checked steps)
 js/quiz.js          Volume quiz (three parts)

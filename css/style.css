@@ -163,7 +163,7 @@ sub { vertical-align: sub; }
 }
 .lang button[aria-pressed="true"] { background: var(--ac); color: var(--on-ac); }
 
-.nav { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; scrollbar-width: none; }
+.nav { display: flex; flex-wrap: wrap; gap: 8px; padding-bottom: 10px; }
 .nav::-webkit-scrollbar { display: none; }
 .nav a {
   color: var(--ac-2); text-decoration: none; font-weight: 600; font-size: .95rem;

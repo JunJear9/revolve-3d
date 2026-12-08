@@ -145,6 +145,10 @@
 
     window.addEventListener('hashchange', () => go(routeFromHash()));
 
+    // Anchored jumps land below the sticky header, whose height changes with the nav wrap.
+    const hdr = document.querySelector('.site-header');
+    if (hdr && window.ResizeObserver) new ResizeObserver(() => { document.documentElement.style.scrollPaddingTop = hdr.offsetHeight + 16 + 'px'; }).observe(hdr);
+
     let timer = null;
     window.addEventListener('resize', () => {
       clearTimeout(timer);

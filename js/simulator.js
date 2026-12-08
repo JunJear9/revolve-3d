@@ -84,7 +84,8 @@
     err_range: { en: 'The upper limit must be larger than the lower one.', bm: 'Had atas mesti lebih besar daripada had bawah.' },
     err_domain: { en: 'The curves must have finite values on these limits.', bm: 'Lengkung mesti bernilai terhingga pada had ini.' },
     err_jump: { en: 'The curve jumps (is discontinuous) on these limits.', bm: 'Lengkung melompat (tidak selanjar) pada had ini.' },
-    err_shellNeg: { en: 'Shells need x ≥ 0 across the limits. Start at 0 or above.', bm: 'Kulit memerlukan x ≥ 0 merentasi had. Mula pada 0 atau lebih.' }
+    err_shellNeg: { en: 'Shells need x ≥ 0 across the limits. Start at 0 or above.', bm: 'Kulit memerlukan x ≥ 0 merentasi had. Mula pada 0 atau lebih.' },
+    nogl: { en: 'The 3D view needs WebGL, which this browser does not offer. The region and slice above still work.', bm: 'Paparan 3D memerlukan WebGL, yang tidak disokong pelayar ini. Rantau dan hirisan di atas masih berfungsi.' }
   };
 
   const TGT = [
@@ -102,6 +103,7 @@
     if (v) s = s.replace(/\{(\w+)\}/g, (m, key) => (key in v ? String(v[key]) : m));
     return s;
   };
+  const WT = k => (TX[k] ? T(k) : I.t(k));
   const fx = v => String(+v.toFixed(4));
   const paren = n => (n < 0 ? '(' + E.fmt(n) + ')' : E.fmt(n));
   // "x = 1 and x = 9", "x = 1, x = 4 and x = 9".
@@ -116,14 +118,16 @@
     reached: 1, roots: null, first: null, done: false, msg: '', warn: false,
     slice: 0.5, tgt: 0, hint: false, help: false
   };
-  let sp = null, err = null, viewer = null, ghost = null, view3 = null, lastField = null, tipTimer = 0;
+  let sp = null, geo = null, err = null, viewer = null, ghost = null, view3 = null, lastField = null, tipTimer = 0;
 
   // ---- derived state ----
 
   const shell = () => st.ax === 'y' && st.yForm === 'shell';
   const indep = () => (st.ax === 'y' && st.yForm === 'disc' ? 'y' : 'x');
   const hasG = () => { const g = String(st.g).trim(); return g !== '' && g !== '0'; };
-  const method = () => (shell() ? 'shell' : hasG() ? 'washer' : 'disk');
+  // A washer whose pieces all span the axis is a disk: r = 0 there, so one tap on the outer curve is enough.
+  const allAxis = () => !!geo && geo.every(p => p.axis);
+  const method = () => (shell() ? 'shell' : hasG() && !allAxis() ? 'washer' : 'disk');
   const oneTap = () => method() === 'disk' || (method() === 'shell' && !hasG());
   const flip = s => ({ ...s, fn: s.gn, gn: s.fn, f: s.g, g: s.f });
   const shown = s => E.disp(s);
@@ -135,38 +139,24 @@
   const firstWanted = () => (method() === 'shell' ? upperIdx() : outerIdx());
 
   function derive() {
-    if (st.a !== st.a || st.b !== st.b) { sp = null; err = 'limits'; return; }
+    if (st.a !== st.a || st.b !== st.b) { sp = null; geo = null; err = 'limits'; return; }
     const r = S.makeSpec({ ax: st.ax, v: indep(), shell: shell(), f: st.f, g: st.g, a: st.a, b: st.b });
     sp = r.spec || null;
+    geo = sp ? S.pieces(sp, false) : null;
     err = r.err || null;
   }
 
-  // Step-by-step working for polynomial curves, or null when it does not apply.
-  function shellWorking(s) {
-    const { up, lo } = E.sides(s);
-    if (!up.q || !lo.q || up.q.t !== 'p' || lo.q.t !== 'p') return null;
-    const x = 'x', a = s.a, b = s.b;
-    const xd = E.pmul([0, 1], E.psub(up.q.p, lo.q.p));
-    const G = E.pint(xd), Fb = E.pev(G, b), Fa = E.pev(G, a), C = 2 * (Fb - Fa);
-    const Ua = E.polyStr(up.q.p, x), La = E.polyStr(lo.q.p, x);
-    const body = La === '0' ? Ua : `${Ua} − (${La})`;
-    const LIM = `<span class="rs-il"><i>${E.fmt(b)}</i><i>${E.fmt(a)}</i></span>`;
-    return {
-      C,
-      steps: [
-        { label: I.t('w.shell'), eq: `V = 2π ∫${LIM} x ( ${body} ) dx` },
-        { label: I.t('w.multiply'), eq: `V = 2π ∫${LIM} ( ${E.polyStr(xd, x)} ) dx` },
-        { label: I.t('w.integrate'), eq: `V = 2π [ ${E.polyStr(G, x)} ]${LIM}` },
-        { label: I.t('w.limits'), eq: `V = 2π ( ${paren(Fb)} − ${paren(Fa)} )` },
-        { label: I.t('w.simplify'), eq: `V = ${E.piStr(C)} ≈ ${(C * Math.PI).toFixed(3)} ${T('unit')}`, box: true }
-      ]
-    };
-  }
-
+  // Exact working, one integral per piece. A single washer or disk keeps its radii-and-substitute steps.
   function work() {
-    if (!sp || S.crossInside(sp)) return null;
-    if (method() === 'shell') return shellWorking(sp);
-    return E.working(method() === 'washer' && outerIdx() === 2 ? flip(sp) : sp, k => I.t(k));
+    if (!sp) return null;
+    const unit = T('unit');
+    if (method() === 'shell' || geo.length > 1) return S.work(sp, method() === 'shell' ? 'shell' : 'washer', unit);
+    const pc = geo[0], o = pc.outer === 2, m = (pc.a + pc.b) / 2;
+    const R = o ? sp.gn : sp.fn, r = o ? sp.fn : sp.gn;
+    // Radii are |values|: flip a curve that lies below the axis (its sign is fixed over the piece).
+    const kR = R(m) < 0 ? -1 : 1, kr = r(m) < 0 ? -1 : 1;
+    const w = E.working({ v: indep(), a: sp.a, b: sp.b, hasG: !pc.axis, fn: t => kR * R(t), gn: t => kr * r(t) }, WT);
+    return w && { C: w.C, value: w.C * Math.PI, steps: w.steps };
   }
 
   // ---- Reverse Challenge geometry ----
@@ -252,7 +242,7 @@
     txt('vol-h1', T('h1'));
     txt('vol-help1', T('help1'));
     txt('vol-fl', T('f', { w: 'f(' + indep() + ')' }));
-    txt('vol-gl', T('g', { w: 'f(' + indep() + ')' }));
+    txt('vol-gl', T('g', { w: 'g(' + indep() + ')' }));
     show('vol-qbox', st.help);
     $('vol-q').setAttribute('aria-expanded', String(st.help));
     txt('vol-qtext', T('qtext'));
@@ -325,16 +315,18 @@
 
   function defaultHint() {
     const m = method();
-    if (m === 'disk') return T('hint_disk');
+    if (m === 'disk') return hasG() ? T('hint_outer') : T('hint_disk');
     if (m === 'shell') return hasG() ? (st.first ? T('hint_bottom') : T('hint_top')) : T('hint_shell1');
     return st.first ? T('hint_inner') : T('hint_outer');
   }
 
   function tags() {
-    const m = method();
-    if (m === 'disk') return st.done ? ['R'] : [];
-    if (m === 'washer') return st.done ? [outerIdx() === 1 ? 'R' : 'r', outerIdx() === 1 ? 'r' : 'R'] : (st.first ? [st.first === 1 ? 'R' : ''] : []);
-    return st.done || st.first ? ['top', 'bottom'] : [];
+    const m = method(), o = outerIdx(), t = ['', ''];
+    if (m === 'shell') return st.done || st.first ? ['top', 'bottom'] : t;
+    if (m === 'disk') { if (st.done) t[(hasG() ? o : 1) - 1] = 'R'; return t; }
+    if (st.done) { t[o - 1] = 'R'; t[other(o) - 1] = 'r'; }
+    else if (st.first) t[st.first - 1] = 'R';
+    return t;
   }
 
   // The integral with its slots: dashed until a curve fills them.
@@ -350,7 +342,7 @@
         sl(st.done, shown(curve(i2)), 'r?'), ')² ) d' + v)];
     }
     if (m === 'disk') {
-      return [h('div', { class: 'rs-eq-big' }, 'V = π ∫', lim, ' (', sl(st.done, shown(curve(1)), 'R?'), ')² d' + v)];
+      return [h('div', { class: 'rs-eq-big' }, 'V = π ∫', lim, ' (', sl(st.done, shown(curve(hasG() ? outerIdx() : 1)), 'R?'), ')² d' + v)];
     }
     if (!hasG()) {
       return [h('div', { class: 'rs-eq-big' }, 'V = 2π ∫', lim, ' x (', sl(st.done, shown(curve(1)), 'top?'), ') d' + v)];
@@ -363,8 +355,8 @@
   }
 
   function outcome() {
-    const V = S.volume(sp), w = work();
-    return { V, C: w ? w.C : null, steps: w ? w.steps : null, crossing: S.crossInside(sp) };
+    const w = work();
+    return { V: w ? w.value : S.volume(sp), C: w ? w.C : null, steps: w ? w.steps : null, crossing: !w && S.crossInside(sp) };
   }
 
   function resultNodes(out) {
@@ -399,6 +391,10 @@
     txt('vol-so', `${Math.round(st.slice * 100)}%`);
     txt('vol-reset', T('reset')); txt('vol-spin', T('spin'));
     $('vol-s4').classList.toggle('hot', st.done);
+    const noGL = !!viewer && !viewer.renderer;
+    show('vol-solid', !noGL);
+    show('vol-nogl', noGL);
+    txt('vol-nogl', T('nogl'));
     if (!sp) {
       txt('vol-si', T('err_' + err));
       show('vol-res4', false);
@@ -515,6 +511,7 @@
   function tap(idx, x, y) {
     if (!sp || st.done) return;
     if (!idx) return fail('wrong_miss', x, y);
+    if (method() === 'disk' && hasG() && idx !== outerIdx()) return fail('wrong_inner', x, y);
     if (oneTap()) return finish();
     if (st.first === null) {
       if (idx === firstWanted()) { st.first = idx; st.msg = ''; render(); }

@@ -444,6 +444,9 @@ button.opt:disabled { opacity: .45; cursor: default; text-decoration: line-throu
   font: 400 16px/24px system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 .rev-sim *, .rev-sim *::before, .rev-sim *::after { box-sizing: border-box; }
+.rev-sim [hidden] { display: none !important; }
+/* The body grid shows in the gutters beside the simulator: a shadow to the viewport edges covers it, clipped to this section's height so nav and other pages are unchanged. */
+.rev-sim { box-shadow: 0 0 0 100vmax var(--bg); clip-path: inset(0 -100vmax); }
 .rev-sim .rs-wrap { max-width: 980px; margin: 0 auto; min-width: 0; }
 .rev-sim h1, .rev-sim h2, .rev-sim h3 { font-family: inherit; color: var(--ink); }
 .rev-sim h1 { font-size: 24px; line-height: 36px; font-weight: 700; margin: 8px 0 4px; }

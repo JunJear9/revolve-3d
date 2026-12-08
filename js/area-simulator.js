@@ -33,6 +33,7 @@
     exp: { en: 'Each strip has height = top − bottom and width dx. Tap the curve on top.', bm: 'Setiap jalur mempunyai tinggi = atas − bawah dan lebar dx. Ketik lengkung di atas.' },
     hint_top: { en: 'Tap the curve on top: the larger y at this x.', bm: 'Ketik lengkung di atas: y yang lebih besar pada x ini.' },
     hint_one: { en: 'Tap the curve. The region runs from it down to the x-axis.', bm: 'Ketik lengkung. Rantau turun dari situ ke paksi-x.' },
+    hint_cross: { en: 'The curves cross here, so the strips use |f − g|. Either curve completes the formula.', bm: 'Lengkung bersilang di sini, jadi jalur guna |f − g|. Mana-mana lengkung melengkapkan formula.' },
     wrong_lower: { en: 'That is the lower curve. Find the one on top.', bm: 'Itu lengkung bawah. Cari yang di atas.' },
     wrong_miss: { en: 'Tap one of the curves, not the empty space.', bm: 'Ketik salah satu lengkung, bukan ruang kosong.' },
     complete: { en: 'Formula complete. The strip in Step 4 shows how the area adds up.', bm: 'Formula lengkap. Jalur dalam Langkah 4 menunjukkan cara luas terkumpul.' },
@@ -86,29 +87,9 @@
     err = r.err || null;
   }
 
-  // Step-by-step working for polynomial curves; null otherwise.
-  function areaWorking(s) {
-    const { up, lo } = E.sides(s);
-    if (!up.q || !lo.q || up.q.t !== 'p' || lo.q.t !== 'p') return null;
-    const x = 'x', a = s.a, b = s.b;
-    const P = E.psub(up.q.p, lo.q.p), F = E.pint(P);
-    const Fb = E.pev(F, b), Fa = E.pev(F, a), C = Fb - Fa;
-    const Ua = E.polyStr(up.q.p, x), La = E.polyStr(lo.q.p, x);
-    const body = La === '0' ? Ua : `${Ua} − (${La})`;
-    const LIM = `<span class="il"><i>${E.fmt(b)}</i><i>${E.fmt(a)}</i></span>`;
-    return {
-      C,
-      steps: [
-        { label: I.t('asim.upper'), eq: `A = ∫${LIM} ( ${body} ) dx` },
-        { label: I.t('asim.combine'), eq: `A = ∫${LIM} ( ${E.polyStr(P, x)} ) dx` },
-        { label: I.t('w.integrate'), eq: `A = [ ${E.polyStr(F, x)} ]${LIM}` },
-        { label: I.t('w.limits'), eq: `A = ${paren(Fb)} − ${paren(Fa)}` },
-        { label: I.t('w.simplify'), eq: `A = ${E.fmt(C)} ≈ ${C.toFixed(3)} ${T('unit')}`, box: true }
-      ]
-    };
-  }
-
-  const work = () => (sp && !S.crossInside(sp) ? areaWorking(sp) : null);
+  // Exact working per piece (S.work); the strips use |f − g| wherever the curves cross.
+  const work = () => (sp ? S.work(sp, 'area', T('unit')) : null);
+  const area = () => { const w = work(); return w ? w.value : S.area(sp); };
 
   const txt = (id, s) => { const el = $(id); if (el && el.textContent !== s) el.textContent = s; };
   const show = (id, on) => { const el = $(id); if (el) el.hidden = !on; };
@@ -192,11 +173,14 @@
     view3 = S.plot($('asim-c3d'), sp, { names, tags: tags() });
     const lim = h('span', { class: 'il' }, h('i', {}, E.fmt(sp.b)), h('i', {}, E.fmt(sp.a)));
     const slot = (on, text, ph) => h('span', { class: 'rs-slot' + (on ? ' on' : '') }, on ? text : ph);
-    const formula = hasG()
-      ? h('div', { class: 'rs-formula' }, 'A = ∫', lim, ' ( ',
-        slot(st.done, shown(curve(topIdx())), 'top?'), ' − ',
-        slot(st.done, shown(curve(other(topIdx()))), 'bottom?'), ' ) dx')
-      : h('div', { class: 'rs-formula' }, 'A = ∫', lim, ' ( ', slot(st.done, shown(sp.f), 'top?'), ' − 0 ) dx');
+    const cross = S.crossInside(sp), g0 = hasG() ? sp.g : '0';
+    const formula = cross
+      ? h('div', { class: 'rs-formula' }, 'A = ∫', lim, ' | ', slot(st.done, shown(sp.f), 'f?'), ' − ', slot(st.done, shown(g0), 'g?'), ' | dx')
+      : hasG()
+        ? h('div', { class: 'rs-formula' }, 'A = ∫', lim, ' ( ',
+          slot(st.done, shown(curve(topIdx())), 'top?'), ' − ',
+          slot(st.done, shown(curve(other(topIdx()))), 'bottom?'), ' ) dx')
+        : h('div', { class: 'rs-formula' }, 'A = ∫', lim, ' ( ', slot(st.done, shown(sp.f), 'top?'), ' − 0 ) dx');
     $('asim-formula').replaceChildren(formula);
     const res = $('asim-res3');
     res.hidden = !st.done;
@@ -204,7 +188,7 @@
   }
 
   function tags() {
-    if (!st.done) return ['', ''];
+    if (!st.done || S.crossInside(sp)) return ['', ''];
     if (!hasG()) return ['top', ''];
     const u = topIdx(), t = ['', ''];
     t[u - 1] = 'top';
@@ -213,11 +197,12 @@
   }
 
   function defaultHint() {
+    if (S.crossInside(sp)) return T('hint_cross');
     return hasG() ? T('hint_top') : T('hint_one');
   }
 
   function resultNodes() {
-    const w = work(), A = S.area(sp);
+    const w = work(), A = area();
     const head = w ? `A = ${E.fmt(w.C)} ≈ ${A.toFixed(3)} ${T('unit')}` : `A ≈ ${A.toFixed(3)} ${T('unit')}`;
     const nodes = [h('h3', {}, T('res_title')), h('p', { class: 'rs-big' }, head)];
     if (!w && S.crossInside(sp)) nodes.push(h('p', { class: 'rs-muted' }, T('note_cross')));
@@ -241,7 +226,7 @@
     txt('asim-si', T('strip', { x: fx(t0), h: fx(b.hi - b.lo) }));
     const res = $('asim-res4');
     res.hidden = !st.done;
-    if (st.done) res.replaceChildren(h('p', { class: 'rs-big' }, `${T('res_title')}: ${S.area(sp).toFixed(3)} ${T('unit')}`));
+    if (st.done) res.replaceChildren(h('p', { class: 'rs-big' }, `${T('res_title')}: ${area().toFixed(3)} ${T('unit')}`));
   }
 
   // ---- state changes ----
@@ -316,7 +301,7 @@
   function tap(idx, x, y) {
     if (!sp || st.done) return;
     if (!idx) return fail('wrong_miss', x, y);
-    if (!hasG() || idx === topIdx()) {
+    if (!hasG() || S.crossInside(sp) || idx === topIdx()) {
       st.done = true; st.msg = '';
       render();
       return;

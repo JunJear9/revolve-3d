@@ -87,6 +87,81 @@
     return E.crossings(s).some(t => t > s.a + 1e-9 && t < s.b - 1e-9);
   }
 
+  // Cuts [a, b] where the picture changes, merging runs that do not change. Area: where f − g changes sign. Volumes
+  // with a second curve also cut where a curve meets the axis, or the outer curve changes (|f| = |g|). Each piece has
+  // axis (it spans the axis, so r = 0), outer (1 or 2: the curve with the larger |value|) and sign (of f − g).
+  function pieces(s, area) {
+    const cuts = [s.a, s.b], z = () => 0;
+    const cut = (fn, gn) => E.crossings({ a: s.a, b: s.b, fn, gn }).forEach(t => { if (t > s.a && t < s.b) cuts.push(t); });
+    if (area) cut(s.fn, s.gn);
+    else if (s.hasG) { cut(s.fn, z); cut(s.gn, z); cut(s.fn, s.gn); cut(s.fn, t => -s.gn(t)); }
+    cuts.sort((p, q) => p - q);
+    const out = [];
+    for (let i = 0; i + 1 < cuts.length; i++) {
+      const a = cuts[i], b = cuts[i + 1];
+      if (b - a < 1e-12) continue;
+      const m = (a + b) / 2, p = s.fn(m), q = s.gn(m);
+      const pc = { a, b, axis: p * q <= 0, outer: Math.abs(p) >= Math.abs(q) ? 1 : 2, sign: p - q >= 0 ? 1 : -1 };
+      const last = out[out.length - 1];
+      if (last && (area ? last.sign === pc.sign : last.axis === pc.axis && last.outer === pc.outer)) last.b = b;
+      else out.push(pc);
+    }
+    return out;
+  }
+
+  const LBL = {
+    setup: { en: 'Set up the integral', bm: 'Sediakan kamiran' },
+    split: { en: 'Split where the picture changes', bm: 'Pecah di tempat gambar berubah' },
+    piece: { en: 'Piece', bm: 'Bahagian' },
+    total: { en: 'Add the pieces', bm: 'Tambah bahagian' },
+    expand: { en: 'Expand', bm: 'Kembangkan' }
+  };
+  const paren = n => (n < 0 ? '(' + E.fmt(n) + ')' : E.fmt(n));
+
+  // Exact working, one integral per piece. kind: 'washer' (V = π∫(R² − r²) dx), 'shell' (V = 2π∫x·h dx) or
+  // 'area' (A = ∫|f − g| dx). Returns { C, value, steps }: C is the coefficient of π (volumes) or the area itself,
+  // and value is the number to show. Null when a curve is not a polynomial; the plot's numbers stand then.
+  function work(s, kind, unit) {
+    const F = E.classify(s.fn), G = s.hasG ? E.classify(s.gn) : { t: 'p', p: [0] };
+    if (!F || !G || F.t !== 'p' || G.t !== 'p') return null;
+    const f = F.p, g = G.p, area = kind === 'area', shell = kind === 'shell', x = 'x';
+    const fS = E.disp(s.f), gS = s.hasG ? E.disp(s.g) : '0';
+    const parts = pieces(s, kind !== 'washer').map(pc => {
+      let P, txt;
+      if (kind === 'washer') {
+        const o = pc.outer === 1 ? f : g, i = pc.outer === 1 ? g : f;
+        P = E.psub(E.pmul(o, o), pc.axis ? [0] : E.pmul(i, i));
+        txt = `(${pc.outer === 1 ? fS : gS})²` + (pc.axis ? '' : ` − (${pc.outer === 1 ? gS : fS})²`);
+      } else {
+        const top = pc.sign > 0 ? fS : gS, bot = pc.sign > 0 ? gS : fS;
+        P = pc.sign > 0 ? E.psub(f, g) : E.psub(g, f);
+        txt = `(${top} − ${bot})`;
+        if (shell) { P = E.pmul([0, 1], P); txt = 'x ' + txt; }
+      }
+      const Fi = E.pint(P), c = E.pev(Fi, pc.b) - E.pev(Fi, pc.a);
+      return { ...pc, P, Fi, c, txt };
+    });
+    const coef = parts.reduce((t, p) => t + p.c, 0) * (shell ? 2 : 1);
+    const pre = area ? 'A = ' : shell ? 'V = 2π' : 'V = π';
+    const LIM = (a, b) => `<span class="il"><i>${E.fmt(b)}</i><i>${E.fmt(a)}</i></span>`;
+    const I = RV.i18n, steps = [];
+    if (parts.length > 1) steps.push({ label: RV.i18n.pick(LBL.split), eq: 'x = ' + parts.slice(1).map(p => E.fmt(p.a)).join(', ') });
+    parts.forEach((p, i) => {
+      const lab = parts.length > 1 ? `${RV.i18n.pick(LBL.piece)} ${i + 1}` : RV.i18n.pick(LBL.setup);
+      steps.push({ label: lab, eq: `${pre}∫${LIM(p.a, p.b)} ${p.txt} dx` });
+      steps.push({ label: RV.i18n.pick(LBL.expand), eq: `${pre}∫${LIM(p.a, p.b)} ( ${E.polyStr(p.P, x)} ) dx` });
+      steps.push({ label: I.t('w.integrate'), eq: `[ ${E.polyStr(p.Fi, x)} ]${LIM(p.a, p.b)} = ${paren(E.pev(p.Fi, p.b))} − ${paren(E.pev(p.Fi, p.a))} = ${E.fmt(p.c)}` });
+    });
+    if (parts.length > 1) steps.push({ label: RV.i18n.pick(LBL.total), eq: `${pre}( ${parts.map(p => E.fmt(p.c)).join(' + ')} )` });
+    const value = area ? coef : coef * Math.PI;
+    steps.push({
+      label: I.t('w.simplify'),
+      eq: area ? `A = ${E.fmt(coef)} ≈ ${value.toFixed(3)} ${unit}` : `V = ${E.piStr(coef)} ≈ ${value.toFixed(3)} ${unit}`,
+      box: true
+    });
+    return { C: coef, value, steps };
+  }
+
   // Centre of the solid along its axis (the 3D view centres each solid on this point).
   function midOf(s) {
     if (!s.shell) return (s.a + s.b) / 2;
@@ -269,5 +344,5 @@
     return best;
   }
 
-  RV.simTools = { compile, makeSpec, bounds, radii, volume, area, crossInside, midOf, matchOf, plot, hit, niceStep };
+  RV.simTools = { compile, makeSpec, bounds, radii, volume, area, crossInside, midOf, matchOf, plot, hit, niceStep, pieces, work };
 })(window.RV = window.RV || {});

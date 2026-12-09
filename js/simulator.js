@@ -579,8 +579,8 @@
         const v = el.value;
         if (id === 'vol-f') { st.f = v; edit(1); }
         else if (id === 'vol-g') { st.g = v; edit(1); }
-        else if (id === 'vol-a' || id === 'vol-a2') { st.a = parseFloat(v); edit(id === 'vol-a' ? 1 : 2); }
-        else { st.b = parseFloat(v); edit(id === 'vol-b' ? 1 : 2); }
+        else if (id === 'vol-a' || id === 'vol-a2') { st.a = S.limit(v); edit(id === 'vol-a' ? 1 : 2); }
+        else { st.b = S.limit(v); edit(id === 'vol-b' ? 1 : 2); }
       });
     });
     $('vol-ax-x').addEventListener('click', () => { st.ax = 'x'; edit(1); });

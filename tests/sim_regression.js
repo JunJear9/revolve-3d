@@ -70,5 +70,10 @@ check('shell x^2-1 on [0, 2] → 5π', near(S.work(shell({ f: 'x^2-1', g: '0', a
 check('sqrt(x) has no exact working (numeric area 16/3)',
   S.work(spec({ f: 'sqrt(x)', g: '0', a: 0, b: 4 }), 'area', 'u') === null && Math.abs(S.area(spec({ f: 'sqrt(x)', g: '0', a: 0, b: 4 })) - 16 / 3) < 1e-3);
 
+// 5. Limits accept constant expressions, and reject anything that depends on x.
+check('limit "4" → 4 and "pi/2" → π/2', S.limit('4') === 4 && near(S.limit('pi/2'), Math.PI / 2));
+check('limit "sqrt(2)" → √2', near(S.limit('sqrt(2)'), Math.SQRT2));
+check('limit "" / "x" / "abc" → NaN', Number.isNaN(S.limit('')) && Number.isNaN(S.limit('x')) && Number.isNaN(S.limit('abc')));
+
 console.log(fails ? `${fails} check(s) failed` : 'all checks passed');
 process.exit(fails ? 1 : 0);

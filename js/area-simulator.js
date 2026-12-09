@@ -328,8 +328,8 @@
         const v = el.value;
         if (id === 'asim-f') { st.f = v; st.roots = null; edit(); }
         else if (id === 'asim-g') { st.g = v; st.roots = null; edit(); }
-        else if (id === 'asim-a2') { st.a = parseFloat(v); edit(); }
-        else { st.b = parseFloat(v); edit(); }
+        else if (id === 'asim-a2') { st.a = S.limit(v); edit(); }
+        else { st.b = S.limit(v); edit(); }
       });
     });
     $('asim-find').addEventListener('click', findIntersections);

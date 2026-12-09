@@ -344,5 +344,14 @@
     return best;
   }
 
-  RV.simTools = { compile, makeSpec, bounds, radii, volume, area, crossInside, midOf, matchOf, plot, hit, niceStep, pieces, work };
+  // A limit is a constant expression such as 4, pi/2 or sqrt(2); anything else is NaN.
+  function limit(s) {
+    try {
+      const f = E.mk(String(s || '').trim());
+      const v = f(0);
+      return isFinite(v) && f(1) === v ? v : NaN;
+    } catch (e) { return NaN; }
+  }
+
+  RV.simTools = { compile, makeSpec, bounds, radii, volume, area, crossInside, midOf, matchOf, plot, hit, niceStep, pieces, work, limit };
 })(window.RV = window.RV || {});

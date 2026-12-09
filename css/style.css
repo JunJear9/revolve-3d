@@ -402,6 +402,9 @@ button.opt:disabled { opacity: .45; cursor: default; text-decoration: line-throu
 /* ---- Footer ---- */
 .site-footer { border-top: 1px solid var(--line); color: var(--mut); font-size: .88rem; padding: 18px 0 24px; background: var(--card); }
 
+/* Faint credit watermark, bottom-right; never takes clicks. */
+.credit-wm { position: fixed; right: 10px; bottom: 8px; z-index: 1; font-size: 12px; color: var(--mut); opacity: .5; pointer-events: none; }
+
 /* ---- Wider screens ---- */
 @media (min-width: 640px) {
   .controls .row2 { grid-template-columns: 1fr 1fr; }

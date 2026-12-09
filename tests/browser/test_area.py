@@ -76,7 +76,7 @@ with sync_playwright() as p:
     pg = new_page(b, '#volume/simulator', 390, 844)
     fill(pg, 'vol-f', 'x'); fill(pg, 'vol-g', '0'); fill(pg, 'vol-a', 0); fill(pg, 'vol-b', 2)
     click(pg, 'vol-find'); click(pg, 'vol-confirm')
-    results.append(check('disk: badge', 'Disk' in (txt(pg, '#vol-badge') or ''), txt(pg, '#vol-badge')))
+    results.append(check('disk: no method label', not visible(pg, 'vol-badge') and not visible(pg, 'vol-badgeexp')))
     tap_curve(pg, 'RV.simulator', 'vol-c3d', 1, 1)  # one outer tap completes
     res = txt(pg, '#vol-res3') or ''
     results.append(check('disk x on [0,2]: 8π/3 ≈ 8.378', '8π/3' in res and '8.378' in res, res[:200]))

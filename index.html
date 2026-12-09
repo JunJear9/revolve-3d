@@ -137,34 +137,12 @@
         <div class="rs-wrap">
           <h1 id="vol-title" tabindex="-1">Volume Simulator</h1>
 
-          <div class="rs-modes" role="group" aria-label="Mode">
-            <button id="vol-m1" class="rs-pill" type="button" aria-pressed="true">🧙 Problem Solver</button>
-            <button id="vol-m2" class="rs-pill" type="button" aria-pressed="false">🎯 Reverse Challenge</button>
-          </div>
-
           <nav class="rs-steps" aria-label="Steps">
             <button id="vol-c1" class="rs-cell" type="button">1. Input</button>
             <button id="vol-c2" class="rs-cell" type="button">2. Intersections</button>
             <button id="vol-c3" class="rs-cell" type="button">3. Formula</button>
             <button id="vol-c4" class="rs-cell" type="button">4. 3D &amp; Slice</button>
           </nav>
-
-          <section id="vol-target" class="rs-card rs-target" aria-label="Reverse Challenge target" hidden>
-            <div class="rs-row rs-between">
-              <span id="vol-tnum" class="rs-tnum"></span>
-              <span id="vol-match" class="rs-match" aria-live="polite"></span>
-            </div>
-            <h2 id="vol-tname"></h2>
-            <p id="vol-tprompt" class="rs-muted"></p>
-            <div id="vol-tlegend" class="rs-legend"></div>
-            <div class="rs-row">
-              <button id="vol-thint-btn" class="rs-pill alt" type="button"></button>
-              <button id="vol-tnext" class="rs-pill primary" type="button" disabled></button>
-            </div>
-            <p id="vol-thint" class="rs-hint" hidden></p>
-            <p id="vol-tok" class="rs-ok" hidden></p>
-            <p id="vol-tmsg" class="rs-hint" hidden></p>
-          </section>
 
           <section id="vol-s1" class="rs-card">
             <h2 id="vol-h1"></h2>

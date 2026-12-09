@@ -1,5 +1,5 @@
-/* Revolve-3D · Volume simulator. One scrolling page: input, intersections, a guided formula and a 3D slice,
-   plus Reverse Challenge. x-axis: disks and washers (dx). y-axis: shells (dx), or discs and washers (dy). */
+/* Revolve-3D · Volume simulator. One scrolling page: input, intersections, a guided formula and a 3D slice.
+   x-axis: disks and washers (dx). y-axis: shells (dx), or discs and washers (dy). */
 (function (RV) {
   'use strict';
   const E = RV.engine, S = RV.simTools, I = RV.i18n, h = RV.dom.h;
@@ -7,8 +7,6 @@
 
   const TX = {
     title: { en: 'Volume Simulator', bm: 'Simulator Isipadu' },
-    m1: { en: '🧙 Problem Solver', bm: '🧙 Penyelesai Masalah' },
-    m2: { en: '🎯 Reverse Challenge', bm: '🎯 Cabaran Terbalik' },
     c1: { en: '1. Input', bm: '1. Input' },
     c2: { en: '2. Intersections', bm: '2. Persilangan' },
     c3: { en: '3. Formula', bm: '3. Formula' },
@@ -39,10 +37,8 @@
     to_b: { en: 'to b =', bm: 'hingga b =' },
     confirm: { en: '✓ Confirm Limits', bm: '✓ Sahkan Had' },
     h3: { en: '3 · Guided Formula', bm: '3 · Formula Berpandu' },
-    badge_disk: { en: 'Disk Method (d{v})', bm: 'Kaedah Cakera (d{v})' },
     badge_washer: { en: 'Washer Method (d{v})', bm: 'Kaedah Gelang (d{v})' },
     badge_shell: { en: 'Shell Method (d{v})', bm: 'Kaedah Kulit (d{v})' },
-    exp_disk: { en: 'Each slice is a solid disk. Its radius R is the curve; r = 0.', bm: 'Setiap hirisan ialah cakera pejal. Jejari R ialah lengkung; r = 0.' },
     exp_washer: { en: 'Each slice is a washer with outer radius R and inner radius r.', bm: 'Setiap hirisan ialah gelang dengan jejari luar R dan dalam r.' },
     exp_shell: { en: 'Each slice is a cylindrical shell: radius x, height = upper − lower.', bm: 'Setiap hirisan ialah kulit silinder: jejari x, tinggi = atas − bawah.' },
     hint_disk: { en: 'Tap the curve. Its distance from the axis is the radius R.', bm: 'Ketik lengkung. Jaraknya dari paksi ialah jejari R.' },
@@ -71,13 +67,6 @@
     ro_disk: { en: 'x = {x} · R = {R} · slice area πR² ≈ {A}', bm: 'x = {x} · R = {R} · luas hirisan πR² ≈ {A}' },
     ro_shell: { en: 'x = {x} (radius) · height h = {h} · shell area 2πxh ≈ {A}', bm: 'x = {x} (jejari) · tinggi h = {h} · luas kulit 2πxh ≈ {A}' },
     need3: { en: 'Finish Step 3 to reveal the exact volume.', bm: 'Lengkapkan Langkah 3 untuk melihat isipadu tepat.' },
-    tnum: { en: 'Target {n} of 4', bm: 'Sasaran {n} daripada 4' },
-    hint_btn: { en: '💡 Hint', bm: '💡 Petunjuk' },
-    next: { en: 'Next Target →', bm: 'Sasaran Seterusnya →' },
-    match: { en: 'Match: {p}%', bm: 'Padanan: {p}%' },
-    matched: { en: 'Shape Matched!', bm: 'Bentuk Dipadankan!' },
-    axis_msg: { en: 'Revolve about the x-axis, as the target does.', bm: 'Putar pada paksi-x, seperti sasaran.' },
-    legend: { en: 'Ghost wireframe = target · Solid = yours', bm: 'Wayar bayang = sasaran · Pepejal = milik anda' },
     err_empty: { en: 'Enter a curve.', bm: 'Masukkan lengkung.' },
     err_parse: { en: 'Check the formula. Use x, pi, e, sqrt(x), ln(x), x^2.', bm: 'Semak formula. Guna x, pi, e, sqrt(x), ln(x), x^2.' },
     err_limits: { en: 'Enter both limits as numbers.', bm: 'Masukkan kedua-dua had sebagai nombor.' },
@@ -88,12 +77,6 @@
     nogl: { en: 'The 3D view needs WebGL, which this browser does not offer. The region and slice above still work.', bm: 'Paparan 3D memerlukan WebGL, yang tidak disokong pelayar ini. Rantau dan hirisan di atas masih berfungsi.' }
   };
 
-  const TGT = [
-    { name: { en: 'Cone with a Hole', bm: 'Kon Berlubang' }, prompt: { en: 'A cone with a hole through its middle.', bm: 'Kon dengan lubang di tengahnya.' }, hint: { en: 'Two lines from the origin: the outer is y = 2x and the inner is y = x.', bm: 'Dua garis dari asalan: luar y = 2x dan dalam y = x.' }, f: '2*x', g: 'x', a: 0, b: 2 },
-    { name: { en: 'Parabolic Bowl / Donut', bm: 'Mangkuk Parabola / Donat' }, prompt: { en: 'A bowl that is hollow in the middle.', bm: 'Mangkuk yang berongga di tengah.' }, hint: { en: 'On [0, 2] the line 2x stays above x², so it is the outer curve.', bm: 'Pada [0, 2] garis 2x kekal di atas x², jadi ia lengkung luar.' }, f: '2*x', g: 'x^2', a: 0, b: 2 },
-    { name: { en: 'Hollow Ring / Cylinder', bm: 'Gelang Berongga / Silinder' }, prompt: { en: 'A tube with the same radius all along.', bm: 'Tiub dengan jejari yang sama sepanjang.' }, hint: { en: 'Both curves are flat lines, y = 2 and y = 1, from x = 0 to 3.', bm: 'Kedua-dua lengkung ialah garis mendatar, y = 2 dan y = 1, dari x = 0 hingga 3.' }, f: '2', g: '1', a: 0, b: 3 },
-    { name: { en: 'Flared Trumpet', bm: 'Trompet Melebar' }, prompt: { en: 'A solid that widens quickly as x grows.', bm: 'Pepejal yang melebar pantas apabila x bertambah.' }, hint: { en: 'Use y = x² against the x-axis: leave Curve 2 blank.', bm: 'Guna y = x² terhadap paksi-x: biarkan Lengkung 2 kosong.' }, f: 'x^2', g: '', a: 0, b: 2 }
-  ];
   const START = { f: 'x', g: '', a: 0, b: 2 };
   const KEYS = ['x^2', '(x-3)^2', 'sqrt(x)', 'pi', 'e', 'e^x', 'ln(x)', '+', '-', '*', '/', '(', ')'];
 
@@ -113,12 +96,12 @@
   }
 
   const st = {
-    mode: 'solve', ax: 'x', yForm: 'shell',
+    ax: 'x', yForm: 'shell',
     f: '4*x', g: '(x-3)^2', a: 1, b: 9,
     reached: 1, roots: null, first: null, done: false, msg: '', warn: false,
-    slice: 0.5, tgt: 0, hint: false, help: false
+    slice: 0.5, help: false
   };
-  let sp = null, geo = null, err = null, viewer = null, ghost = null, view3 = null, lastField = null, tipTimer = 0;
+  let sp = null, geo = null, err = null, viewer = null, view3 = null, lastField = null, tipTimer = 0;
 
   // ---- derived state ----
 
@@ -159,44 +142,6 @@
     return w && { C: w.C, value: w.C * Math.PI, steps: w.steps };
   }
 
-  // ---- Reverse Challenge geometry ----
-
-  // The ghost: the target's solid as a wireframe, aligned with the solid in the same absolute coordinates.
-  function buildGhost(t) {
-    const s = t.spec, N = 48;
-    const ts = Array.from({ length: N + 1 }, (_, i) => s.a + (s.b - s.a) * i / N);
-    const prof = s.shell
-      ? [...ts.map(x => [x, s.fn(x)]), ...ts.map(x => [x, s.gn(x)]).reverse()]
-      : [...ts.map(x => [Math.abs(s.fn(x)), x]), ...ts.map(x => [Math.abs(s.gn(x)), x]).reverse()];
-    const ys = prof.map(p => p[1]);
-    const m = s.shell ? (Math.min(...ys) + Math.max(...ys)) / 2 : (s.a + s.b) / 2;
-    const pts = prof.map(p => new THREE.Vector2(p[0], p[1] - m));
-    pts.push(pts[0].clone());
-    const grp = new THREE.Group();
-    grp.add(new THREE.Mesh(
-      new THREE.LatheGeometry(pts, 64, 0, Math.PI * 2),
-      new THREE.MeshBasicMaterial({ color: 0xb0b6b3, wireframe: true, transparent: true, opacity: 0.45 })
-    ));
-    const rotated = !s.shell && s.ax === 'x';
-    grp.rotation.z = rotated ? -Math.PI / 2 : 0;
-    const off = S.midOf(s) - S.midOf(sp);
-    if (rotated) grp.position.x = off; else grp.position.y = off;
-    return grp;
-  }
-
-  function paintGhost() {
-    if (ghost && viewer) {
-      viewer.world.remove(ghost);
-      ghost.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
-      ghost = null;
-    }
-    if (viewer && st.mode === 'chal' && sp && viewer.renderer) {
-      ghost = buildGhost(TGT[st.tgt]);
-      viewer.world.add(ghost);
-    }
-    if (viewer) viewer.render();
-  }
-
   // ---- rendering ----
 
   const txt = (id, s) => { const el = $(id); if (el && el.textContent !== s) el.textContent = s; };
@@ -217,13 +162,10 @@
   function render() {
     derive();
     syncFields(false);
-    const solve = st.mode === 'solve', chal = !solve;
     const lhs = indep() === 'x' ? 'y' : 'x';
     const ok = !!sp;
 
     txt('vol-title', T('title'));
-    txt('vol-m1', T('m1')); txt('vol-m2', T('m2'));
-    pill('vol-m1', solve); pill('vol-m2', chal);
 
     // progress cells: one row of four, always in this order
     const cur = st.done ? 4 : st.reached;
@@ -234,9 +176,6 @@
       el.classList.toggle('on', n === cur);
       el.classList.toggle('done', n < cur);
     });
-
-    show('vol-target', chal);
-    if (chal) renderTarget();
 
     // Step 1
     txt('vol-h1', T('h1'));
@@ -276,7 +215,6 @@
 
     // Step 4
     renderStep4();
-    paintGhost();
   }
 
   function renderPairs() {
@@ -298,8 +236,11 @@
 
   function renderStep3(lhs) {
     const m = method();
-    txt('vol-badge', T('badge_' + m, { v: indep() }));
-    txt('vol-badgeexp', T('exp_' + (m === 'shell' ? 'shell' : m === 'washer' ? 'washer' : 'disk')));
+    // Disks show no method label; the hint carries the guidance.
+    const labelled = m !== 'disk';
+    show('vol-badge', labelled);
+    show('vol-badgeexp', labelled);
+    if (labelled) { txt('vol-badge', T('badge_' + m, { v: indep() })); txt('vol-badgeexp', T('exp_' + m)); }
     const hint = st.msg || (st.done ? T('complete') : defaultHint());
     const hintEl = $('vol-hint3');
     hintEl.textContent = hint;
@@ -411,26 +352,6 @@
     if (!st.done) txt('vol-si', sliceText() + '  ·  ' + T('need3'));
   }
 
-  function renderTarget() {
-    const t = TGT[st.tgt];
-    txt('vol-tnum', T('tnum', { n: st.tgt + 1 }));
-    txt('vol-tname', I.pick(t.name));
-    txt('vol-tprompt', I.pick(t.prompt));
-    txt('vol-tlegend', T('legend'));
-    txt('vol-thint-btn', T('hint_btn'));
-    show('vol-thint', st.hint);
-    txt('vol-thint', I.pick(t.hint));
-    txt('vol-tnext', T('next'));
-    const pct = sp ? S.matchOf(sp, t.spec) : 0;
-    const matched = pct >= 99;
-    txt('vol-match', T('match', { p: pct }));
-    $('vol-tnext').disabled = !matched;
-    show('vol-tok', matched);
-    txt('vol-tok', T('matched'));
-    show('vol-tmsg', !!sp && st.ax !== 'x');
-    txt('vol-tmsg', T('axis_msg'));
-  }
-
   // ---- state changes ----
 
   // A change to the curves, axis or limits clears what depended on them.
@@ -532,25 +453,6 @@
     el.dispatchEvent(new Event('input'));
   }
 
-  function loadStart() {
-    st.f = START.f; st.g = START.g; st.a = START.a; st.b = START.b; st.ax = 'x'; st.yForm = 'shell';
-    st.reached = 1; st.roots = null; st.first = null; st.done = false; st.msg = ''; st.warn = false;
-    syncFields(true);
-  }
-
-  function setMode(mode) {
-    st.mode = mode;
-    if (mode === 'chal') { st.tgt = 0; st.hint = false; loadStart(); }
-    render();
-  }
-
-  function nextTarget() {
-    st.tgt = (st.tgt + 1) % TGT.length;
-    st.hint = false;
-    loadStart();
-    render();
-  }
-
   function renderKeys() {
     $('vol-keys').replaceChildren(...KEYS.map(k => h('button', { type: 'button', class: 'rs-key', onclick: () => insertKey(k) }, k)));
   }
@@ -568,8 +470,6 @@
   }
 
   function bind() {
-    $('vol-m1').addEventListener('click', () => setMode('solve'));
-    $('vol-m2').addEventListener('click', () => setMode('chal'));
     [1, 2, 3, 4].forEach(n => $('vol-c' + n).addEventListener('click', () => goTo(n)));
     $('vol-q').addEventListener('click', () => { st.help = !st.help; render(); });
     ['vol-f', 'vol-g', 'vol-a', 'vol-b', 'vol-a2', 'vol-b2'].forEach(id => {
@@ -605,15 +505,12 @@
       viewer.render();
     });
     $('vol-spin').addEventListener('click', spin);
-    $('vol-thint-btn').addEventListener('click', () => { st.hint = !st.hint; render(); });
-    $('vol-tnext').addEventListener('click', nextTarget);
   }
 
   // ---- public API ----
 
   function init() {
     viewer = new RV.Viewer($('vol-solid'));
-    TGT.forEach(t => { t.spec = S.makeSpec({ ax: 'x', v: 'x', f: t.f, g: t.g, a: t.a, b: t.b }).spec; });
     renderKeys();
     bind();
     render();
@@ -628,7 +525,6 @@
     st.f = String(o.f || '');
     st.g = o.g ? String(o.g) : '';
     st.a = Number(o.a); st.b = Number(o.b);
-    st.mode = 'solve';
     st.reached = 1; st.roots = null; st.first = null; st.done = false; st.msg = ''; st.warn = false;
     syncFields(true);
     location.hash = '#volume/simulator';

@@ -1,5 +1,5 @@
-/* Revolve-3D · shared by the Volume and Area simulators: safe curves, plots with tap picking and the
-   shape match used by Reverse Challenge. The maths is pure; plot() draws to one canvas. */
+/* Revolve-3D · shared by the Volume and Area simulators: safe curves, plots with tap picking.
+   The maths is pure; plot() draws to one canvas. */
 (function (RV) {
   'use strict';
   const E = RV.engine;
@@ -162,72 +162,6 @@
     return { C: coef, value, steps };
   }
 
-  // Centre of the solid along its axis (the 3D view centres each solid on this point).
-  function midOf(s) {
-    if (!s.shell) return (s.a + s.b) / 2;
-    let lo = Infinity, hi = -Infinity;
-    for (let i = 0; i <= 48; i++) {
-      const b = bounds(s, s.a + (s.b - s.a) * i / 48);
-      lo = Math.min(lo, b.lo); hi = Math.max(hi, b.hi);
-    }
-    return (lo + hi) / 2;
-  }
-
-  // Shape match, 0–100: overlap of the two solids' generating regions, in (axis coordinate, distance from
-  // the axis). Solids about different axes never match.
-  function extent(s) {
-    if (s.shell) {
-      let A0 = Infinity, A1 = -Infinity;
-      for (let i = 0; i <= 120; i++) {
-        const b = bounds(s, s.a + (s.b - s.a) * i / 120);
-        A0 = Math.min(A0, b.lo); A1 = Math.max(A1, b.hi);
-      }
-      return { A0, A1, R1: s.b };
-    }
-    let R1 = 0;
-    for (let i = 0; i <= 120; i++) R1 = Math.max(R1, radii(s, s.a + (s.b - s.a) * i / 120).R);
-    return { A0: s.a, A1: s.b, R1 };
-  }
-
-  function cells(s, A0, A1, R1, nA, nR) {
-    const out = new Uint8Array(nA * nR), dA = (A1 - A0) / nA, dR = R1 / nR;
-    if (s.shell) {
-      for (let j = 0; j < nR; j++) {
-        const r = (j + 0.5) * dR;
-        if (r < s.a || r > s.b) continue;
-        const b = bounds(s, r);
-        for (let i = 0; i < nA; i++) {
-          const u = A0 + (i + 0.5) * dA;
-          if (u >= b.lo && u <= b.hi) out[i * nR + j] = 1;
-        }
-      }
-    } else {
-      for (let i = 0; i < nA; i++) {
-        const u = A0 + (i + 0.5) * dA;
-        if (u < s.a || u > s.b) continue;
-        const R = radii(s, u);
-        for (let j = 0; j < nR; j++) {
-          const r = (j + 0.5) * dR;
-          if (r >= R.r && r <= R.R) out[i * nR + j] = 1;
-        }
-      }
-    }
-    return out;
-  }
-
-  function matchOf(u, t) {
-    if (!u || !t || u.ax !== t.ax) return 0;
-    const e1 = extent(u), e2 = extent(t);
-    const A0 = Math.min(e1.A0, e2.A0), A1 = Math.max(e1.A1, e2.A1), R1 = Math.max(e1.R1, e2.R1, 1e-6);
-    const M = cells(u, A0, A1, R1, 120, 60), G = cells(t, A0, A1, R1, 120, 60);
-    let inter = 0, uni = 0;
-    for (let k = 0; k < M.length; k++) {
-      if (M[k] && G[k]) inter++;
-      if (M[k] || G[k]) uni++;
-    }
-    return uni ? Math.max(0, Math.min(100, Math.round(100 * inter / uni))) : 0;
-  }
-
   function niceStep(span, n) {
     const raw = Math.max(span, 1e-6) / n, p = Math.pow(10, Math.floor(Math.log10(raw))), m = raw / p;
     return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p;
@@ -353,5 +287,5 @@
     } catch (e) { return NaN; }
   }
 
-  RV.simTools = { compile, makeSpec, bounds, radii, volume, area, crossInside, midOf, matchOf, plot, hit, niceStep, pieces, work, limit };
+  RV.simTools = { compile, makeSpec, bounds, radii, volume, area, crossInside, plot, hit, niceStep, pieces, work, limit };
 })(window.RV = window.RV || {});

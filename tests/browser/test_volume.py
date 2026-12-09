@@ -67,19 +67,6 @@ with sync_playwright() as p:
     results.append(check('no roots: message', 'No intersections' in (txt(pg, '#vol-cross') or ''), txt(pg, '#vol-cross')))
     results.append(check('no roots: manual limits available', visible(pg, 'vol-s2') and not pg.evaluate("() => document.getElementById('vol-confirm').disabled")))
 
-    # Reverse Challenge
-    click(pg, 'vol-m2')
-    results.append(check('challenge: target card visible', visible(pg, 'vol-target')))
-    results.append(check('challenge: target 1 of 4', txt(pg, '#vol-tnum') == 'target 1 of 4' or '1' in (txt(pg, '#vol-tnum') or ''), txt(pg, '#vol-tnum')))
-    print('   target name:', txt(pg, '#vol-tname'), '| match:', txt(pg, '#vol-match'))
-    # target 1: 2*x, x, [0,2]
-    fill(pg, 'vol-f', '2*x'); fill(pg, 'vol-g', 'x'); fill(pg, 'vol-a', 0); fill(pg, 'vol-b', 2)
-    m = txt(pg, '#vol-match')
-    print('   target 1 match after entering answer:', m)
-    results.append(check('target 1 answer: 100%', '100' in (m or ''), m))
-    results.append(check('target 1: next enabled after match', pg.evaluate("() => !document.getElementById('vol-tnext').disabled")))
-    click(pg, 'vol-tnext')
-    print('   after next:', txt(pg, '#vol-tname'), '| f =', val(pg, 'vol-f'))
     pg.close()
     b.close()
 

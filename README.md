@@ -19,6 +19,8 @@ Working title: **Revolve-3D**. English and Bahasa Melayu (BM) are both included.
 | **Volume** | Three sub-pages. **Practice**: six checked steps (variable, method, outer radius, limits, integrand, volume); the 3D solid appears when the problem is solved. **Simulator**: four steps. (1) Input: any curve (or two), the axis and the limits; about the y-axis, shells (y = f(x)) or disks (x = f(y)). (2) Intersections: where the curves meet, and confirm the limits. (3) Formula: pick the outer curve (disks) or the upper curve (shells), then see the working. (4) 3D & Slice: drag the solid, move the slice, and check with Simpson's rule. **Quiz**: three parts of five questions. |
 | **Area** | Three sub-pages. **Simulator**: the same four steps (Input, Intersections, Formula, 2D Area & Slice), with a strip of width dx, no π. **Practice**: five checked steps (variable, upper curve, limits, integrand, area), 2D only. **Quiz**: part 1 is the setup (multiple choice), part 2 is the area as a number. |
 | **Derivative Lab** | Type any function of x (or pick an example) and see f, f′ and f″ as formulas, as values at x, and as graphs. 2D: split view or the same axes, with the tangent at x. 3D: a ribbon through f, f′ and f″, or the phase path. Drag x, or press Animate. α and β in a function become sliders. `log` is base 10 and `ln` is base e. |
+| **Volume Lab** | Type any curve of x (or pick an example) and the limits. See the volume as a formula and a value, a slice at x, and a 2D or 3D picture. Revolve about the x-axis (disks and washers) or the y-axis (shells). |
+| **Area Lab** | Type one or two curves of x and the limits. See the area between them as a formula and a value, a strip at x, and a 2D or 3D picture. Where the curves cross, the upper curve changes. |
 
 The language switch (EN / BM) is at the top right. The choice is remembered on the device. The Theme button switches between the light theme (off-white #F7F3EC with mint #B3D1C5) and the dark theme.
 
@@ -65,6 +67,7 @@ js/formulas.js      Formulas page (volume guide and formula cards)
 js/derivative-engine.js  Derivative Lab maths: reading, differentiating (math.js), MathML
 js/derivative-plot.js    Derivative Lab graphs (2D and 3D, both on a plain canvas)
 js/derivative.js    Derivative Lab page
+js/labs.js    Volume Lab and Area Lab pages (built like the Derivative Lab)
 js/app.js           routing, language and theme switches, start-up checks
 docs/tutor-prompt.md  AI tutor instructions, to paste into Gemini or Claude
 vendor/             three.js r128 and math.js 12.4.1 (licences included)

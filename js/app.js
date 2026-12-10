@@ -7,7 +7,7 @@
   const MODULES = {
     formulas: RV.formulas, practice: RV.practice, simulator: RV.simulator, quiz: RV.quiz,
     'area-simulator': RV.areaSimulator, 'area-practice': RV.areaPractice, 'area-quiz': RV.areaQuiz,
-    derivative: RV.derivative
+    derivative: RV.derivative, 'volume-lab': RV.volumeLab, 'area-lab': RV.areaLab
   };
   const TITLE = { en: 'Revolve-3D · Solids of Revolution', bm: 'Revolve-3D · Pepejal Kisaran' };
   const THEME_KEY = 'revolve3d.theme';
@@ -18,7 +18,7 @@
   // '#volume/quiz' and '#area/practice' pick a sub-page. Old links such as '#quiz' open the Volume page.
   function routeFromHash() {
     const [a, b] = location.hash.replace(/^#\/?/, '').split('/');
-    if (a === 'formulas' || a === 'derivative') return { page: a, leaf: a };
+    if (['formulas', 'derivative', 'volume-lab', 'area-lab'].includes(a)) return { page: a, leaf: a };
     if (a === 'area') return { page: a, leaf: b === 'simulator' ? 'area-simulator' : 'area-' + (b === 'quiz' ? 'quiz' : 'practice') };
     if (a === 'volume') return { page: a, leaf: ['simulator', 'quiz'].includes(b) ? b : 'practice' };
     if (['practice', 'simulator', 'quiz'].includes(a)) return { page: 'volume', leaf: a };
@@ -106,6 +106,8 @@
     callIfReady('area-simulator', 'refresh');
     callIfReady('area-practice', 'refresh');
     callIfReady('derivative', 'refresh');
+    callIfReady('volume-lab', 'refresh');
+    callIfReady('area-lab', 'refresh');
   }
 
   function toggleTheme() {
@@ -128,6 +130,8 @@
     start('area-practice', () => RV.areaPractice.init());
     start('area-quiz', () => RV.areaQuiz.init());
     start('derivative', () => RV.derivative.init());
+    start('volume-lab', () => RV.volumeLab.init());
+    start('area-lab', () => RV.areaLab.init());
 
     if (!libsOK || Object.values(started).includes(false)) showBanner('lib.error');
     else if (!webglAvailable()) showBanner('webgl.error');
@@ -141,7 +145,7 @@
     if (themeBtn) themeBtn.addEventListener('click', toggleTheme);
 
     I.onChange(() => {
-      ['formulas', 'simulator', 'practice', 'quiz', 'area-simulator', 'area-practice', 'area-quiz', 'derivative'].forEach(name => callIfReady(name, 'render'));
+      ['formulas', 'simulator', 'practice', 'quiz', 'area-simulator', 'area-practice', 'area-quiz', 'derivative', 'volume-lab', 'area-lab'].forEach(name => callIfReady(name, 'render'));
       if (bannerKey) showBanner(bannerKey);
       document.title = TITLE[I.lang];
     });
@@ -159,7 +163,7 @@
         if (current === 'formulas') callIfReady('formulas', 'redraw');
         if (current === 'simulator' || current === 'area-simulator') callIfReady(current, 'refresh');
         if (current === 'practice' || current === 'area-practice') callIfReady(current, 'refresh');
-        if (current === 'derivative') callIfReady(current, 'refresh');
+        if (['derivative', 'volume-lab', 'area-lab'].includes(current)) callIfReady(current, 'refresh');
       }, 150);
     });
 

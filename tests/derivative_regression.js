@@ -89,6 +89,7 @@ check('log(x) prints log', plain(ml('log(x)')) === 'log(x)');
 check('Greek letters', plain(ml('alpha*sin(beta*x) + pi')) === 'αsin(βx)+π', plain(ml('alpha*sin(beta*x) + pi')));
 check('brackets: needed ones kept, others dropped', plain(ml('(x+1)(2x)')) === '2(x+1)x', plain(ml('(x+1)(2x)')));
 check('numbers, then constants, come first in a product', d('alpha*sin(beta*x)', 'd2') === '−αβ2sin(βx)' && plain(ml('x*3*pi')) === '3πx', d('alpha*sin(beta*x)', 'd2'));
+check('a minus sign inside a product comes to the front', plain(ml('x^2*-3')) === '−3x2' && !d('cot(x/2)', 'd1').includes('(−1)'), plain(ml('x^2*-3')) + ', ' + d('cot(x/2)', 'd1'));
 check('other factors keep the order typed', plain(ml('x*sin(x)*e^x')) === 'xsin(x)ex');
 check('x - (x - 1) keeps its brackets', plain(ml('x-(x-1)')) === 'x−(x−1)', plain(ml('x-(x-1)')));
 check('(-x)^2 differs from -x^2', plain(ml('(-x)^2')) === '(−x)2' && plain(ml('-x^2')) === '−x2');
@@ -104,6 +105,11 @@ for (const text of ['x(x+1)^2', 'tan(2x)', 'e^(2x)', 'x^x', 'log(x)', 'cosec(x)'
   const balanced = s.every(m => (m.match(/<[a-z]/g) || []).length === (m.match(/<\//g) || []).length);
   check(`MathML of ${text} is balanced, with no NaN or undefined`, balanced && !/NaN|undefined|null/.test(s.join('')), s.map(plain).join('  |  '));
 }
+
+// 8. Nested and joined names are read one by one.
+check('ln(ln(x)), log(log(x)) and 2xln(x)', near(at('ln(ln(x))', 5)[0], Math.log(Math.log(5))) && near(at('log(log(x))', 50)[0], Math.log10(Math.log10(50))) && near(at('2xln(x)', 5)[0], 10 * Math.log(5)));
+// Safari before 16.4 cannot read a file with a lookbehind in it, and one unreadable file puts the library notice on every page.
+check('no lookbehind in the engine', !/\(\?<[!=]/.test(fs.readFileSync(path.join(root, 'js/derivative-engine.js'), 'utf8')));
 
 console.log(fails ? `${fails} check(s) failed` : 'all checks passed');
 process.exit(fails ? 1 : 0);

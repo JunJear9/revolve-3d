@@ -12,16 +12,17 @@
   // ---- Reading ----
 
   // What students type → what math.js expects. The order matters.
+  // Names are matched as whole runs of letters rather than with a lookbehind, which Safari before 16.4 cannot read.
   function normalise(text) {
     return String(text).trim().toLowerCase()
       .replace(/^(y|f\s*\(\s*x\s*\))\s*=\s*/, '')
       .replace(/α/g, ' alpha ').replace(/β/g, ' beta ').replace(/π/g, ' pi ')
       .replace(/−/g, '-').replace(/×/g, '*').replace(/÷/g, '/').replace(/\*\*/g, '^')
       .replace(/√\(/g, 'sqrt(').replace(/cosec/g, 'csc')
-      .replace(/(?<![a-z])x(?=(?:sin|cos|tan|cot|sec|csc|sqrt|ln|log|exp|abs)\()/g, 'x*')
-      .replace(/(?<![a-z])log\(/g, 'log10(')   // students' log is base 10 ...
-      .replace(/(?<![a-z])ln\(/g, 'log(')      // ... and math.js calls ln "log"
-      .replace(/(?<![a-z])(x|pi|e|alpha|beta)\s*\(/g, '$1*(');
+      .replace(/[a-z]+(?=\()/g, w => w.replace(/^x(?=(?:sin|cos|tan|cot|sec|csc|sqrt|ln|log|exp|abs)$)/, 'x*'))
+      // Students' log is base 10, and math.js calls ln "log".
+      .replace(/[a-z]+(?=\()/g, w => (w === 'log' ? 'log10' : w === 'ln' ? 'log' : w))
+      .replace(/[a-z]+(?=\s*\()/g, w => (SYMBOLS.includes(w) ? w + '*' : w));
   }
 
   function allowed(n) {
@@ -130,15 +131,17 @@
     return { s: `<mn>${m}</mn><mo>×</mo>${ten}`, p: MUL, digit: true };
   }
 
-  // The positive part of a negative term, or null. −3x, (−3)x and −3/x all count as negative.
+  // The positive part of a negative term, or null. −3x, x·(−3) and −3/x all count as negative.
   function negated(node) {
     const n = bare(node);
     if (n.isConstantNode) return n.value < 0 ? new math.ConstantNode(-n.value) : null;
     if (!n.isOperatorNode) return null;
     if (n.fn === 'unaryMinus') return n.args[0];
     if (n.fn === 'multiply' || n.fn === 'divide') {
-      const first = negated(n.args[0]);
-      return first && op(n.op, n.fn, first, n.args[1]);
+      const [a, b] = n.args, first = negated(a);
+      if (first) return op(n.op, n.fn, first, b);
+      const second = n.fn === 'multiply' && negated(b);
+      return second ? op(n.op, n.fn, a, second) : null;
     }
     return null;
   }

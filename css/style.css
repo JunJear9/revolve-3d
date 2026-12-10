@@ -427,6 +427,15 @@ button.opt:disabled { opacity: .45; cursor: default; text-decoration: line-throu
   .limits { grid-template-columns: 1fr; }
 }
 
+/* ---- Derivative Lab ---- */
+.dl-form { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.dl-form input { flex: 1 1 180px; width: auto; min-width: 0; font-family: var(--math); }
+.dl-lhs { font-family: var(--math); font-size: 1.12rem; }
+.dl-word { font-family: var(--sans); }
+.dl-sw-f { background: var(--ac-2); }
+.dl-sw-d1 { background: var(--vi); }
+.dl-sw-d2 { background: var(--p2); }
+
 /* ---- Print: formulas and worked solutions only ---- */
 @media print {
   body { background: #fff; color: #000; }

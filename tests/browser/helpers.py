@@ -1,12 +1,14 @@
 # Browser checks for the simulators. Start the site first, from the repo root:
 #   python3 -m http.server 8765 --bind 127.0.0.1
 # then: python3 tests/browser/test_volume.py (and the other test_*.py files). Needs Playwright and Chrome.
+# If Chrome is not at /usr/bin/google-chrome, set CHROME_PATH to the full path of its program file.
+import os
 from playwright.sync_api import sync_playwright
 BASE = 'http://127.0.0.1:8765/'
 ARGS = ['--no-sandbox', '--use-gl=swiftshader', '--ignore-gpu-blocklist']
 
 def launch(p):
-    return p.chromium.launch(executable_path='/usr/bin/google-chrome', args=ARGS)
+    return p.chromium.launch(executable_path=os.environ.get('CHROME_PATH') or '/usr/bin/google-chrome', args=ARGS)
 
 def new_page(b, route, width=390, height=844, dpr=1):
     pg = b.new_page(viewport={'width': width, 'height': height}, device_scale_factor=dpr)

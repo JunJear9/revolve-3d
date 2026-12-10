@@ -163,9 +163,16 @@
     return { top, bottom: below.reduce((a, b) => op('*', 'multiply', a, b)) };
   }
 
+  // Order in a product: numbers, then constants (π, e, α, β), then everything with x, in the order given.
+  function rank(n) {
+    if (hasX(n)) return 9;
+    const i = ['pi', 'e', 'alpha', 'beta'].findIndex(s => uses(n, s));
+    return i + 1;
+  }
+
   function product(node) {
     const all = factors(node);
-    const list = all.filter(n => !isOne(n));
+    const list = all.filter(n => !isOne(n)).sort((a, b) => rank(a) - rank(b));
     if (!list.length) return print(all[0]);
     if (list.length === 1) return print(list[0]);
     let s = '', digit = false;

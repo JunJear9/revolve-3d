@@ -23,6 +23,8 @@
     alpha: { name: 'alpha', value: 2, min: -5, max: 5, step: 0.1 },
     beta: { name: 'beta', value: 1.5, min: 0.2, max: 4, step: 0.1 }
   };
+  const ANGLES = [['0', 0], ['π/4', PI / 4], ['π/2', PI / 2], ['π', PI]];
+  const VIEW3D = { yaw: -0.62, pitch: 0.36, zoom: 1 };
   const GREEK = { alpha: 'α', beta: 'β' };
 
   // Keypad: [label, text to insert, how far to step the cursor back (into the brackets)].
@@ -38,7 +40,7 @@
     draft: '', err: null, keysOpen: true, preset: 0,
     text: '', compiled: null, ev: null, domain: [0, 1], yRange: [0, 1], asy: null, params: [],
     x: PI / 4, playing: false, dim: '2d', layout: 'split', mode3d: 'ribbon', second: true,
-    yaw: -0.62, pitch: 0.36, zoom: 1
+    ...VIEW3D
   };
 
   const paramValues = () => Object.fromEntries(S.params.map(p => [p.name, p.value]));
@@ -99,7 +101,7 @@
 
   function showFormulas() {
     const put = (id, lhs, node) => {
-      $(id).innerHTML = `<math><mrow>${lhs}<mo>(</mo><mi>x</mi><mo>)</mo></mrow><mo>=</mo>${E.toMathML(node)}</math>`;
+      $(id).innerHTML = `<math><mrow>${lhs}<mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo></mrow><mo>=</mo>${E.toMathML(node)}</math>`;
     };
     put('dl-f', '<mi>f</mi>', S.compiled.node);
     put('dl-d1', '<msup><mi>f</mi><mo>′</mo></msup>', S.compiled.d1);
@@ -135,6 +137,45 @@
     }));
   }
 
+  // Everything that follows x: the values, the trace label, the slider, the quick angles and the graph.
+  function showX() {
+    showValues();
+    $('dl-xv').textContent = T('dl.trace', { x: S.x.toFixed(2) });
+    $('dl-x').value = S.x;
+    $('dl-angles').querySelectorAll('button').forEach(b => press(b, Math.abs(S.x - Number(b.dataset.x)) < 0.03));
+    refresh();
+  }
+
+  function setX(x) {
+    S.x = clampX(x);
+    showX();
+  }
+
+  function showAngles() {
+    $('dl-x').min = S.domain[0];
+    $('dl-x').max = S.domain[1];
+    $('dl-angles').replaceChildren(...ANGLES.filter(a => a[1] >= S.domain[0] && a[1] <= S.domain[1]).map(([label, x]) =>
+      h('button', { type: 'button', class: 'btn alt sm', 'data-x': x, onclick: () => { setPlaying(false); setX(x); } }, 'x = ' + label)));
+  }
+
+  // The view buttons, and only the ones and the legend entries that mean something in this view.
+  function showView() {
+    const flat = S.dim === '2d', phase = !flat && S.mode3d === 'phase';
+    const on = {
+      'dl-2d': flat, 'dl-3d': !flat, 'dl-split': S.layout === 'split', 'dl-overlay': S.layout === 'overlay',
+      'dl-ribbon': S.mode3d === 'ribbon', 'dl-phase': S.mode3d === 'phase', 'dl-second': S.second
+    };
+    Object.entries(on).forEach(([id, v]) => press($(id), v));
+    ['dl-split', 'dl-overlay'].forEach(id => { $(id).hidden = !flat; });
+    ['dl-ribbon', 'dl-phase', 'dl-reset'].forEach(id => { $(id).hidden = flat; });
+    $('dl-second').hidden = phase;
+    $('dl-leg-d2').hidden = phase || !S.second;
+    $('dl-leg-tan').hidden = !flat;
+    $('dl-hint').textContent = T(flat ? 'dl.hint2d' : 'dl.hint3d');
+    $('dl-canvas').classList.toggle('dl-3dview', !flat);
+    refresh();
+  }
+
   // After a new function: everything that depends on it.
   function showFunction() {
     if ($('dl-input').value !== S.draft) $('dl-input').value = S.draft;
@@ -142,8 +183,8 @@
     showMessage();
     showParams();
     showFormulas();
-    showValues();
-    refresh();
+    showAngles();
+    showX();
   }
 
   function press(btn, on) {
@@ -151,7 +192,69 @@
     btn.setAttribute('aria-pressed', String(on));
   }
 
-  function refresh() { /* the graph is drawn here */ }
+  function refresh() {
+    const cv = $('dl-canvas');
+    if (!cv) return;
+    if (S.dim === '2d') RV.derivPlot.draw2D(cv, S);
+    else RV.derivPlot.draw3D(cv, S);
+  }
+
+  // ---- Animation: x crosses the domain in about 6 seconds and starts again ----
+
+  let frame = 0, last = 0, turning = false;
+
+  function setPlaying(on) {
+    S.playing = on;
+    $('dl-play').textContent = T(on ? 'dl.pause' : 'dl.play');
+    cancelAnimationFrame(frame);
+    if (!on) return;
+    last = performance.now();
+    frame = requestAnimationFrame(tick);
+  }
+
+  function tick(now) {
+    if ($('dl-canvas').offsetParent === null) { setPlaying(false); return; }   // the student left the page
+    const dt = Math.max(0, Math.min(0.1, (now - last) / 1000)), [lo, hi] = S.domain;
+    last = now;
+    if (S.dim === '3d' && !turning) S.yaw += dt * 0.22;
+    const x = S.x + dt * 0.16 * (hi - lo);
+    setX(x > hi ? lo : x);
+    frame = requestAnimationFrame(tick);
+  }
+
+  // ---- Pointer: in 2D it moves x, in 3D it turns the view ----
+
+  function wireCanvas(cv) {
+    let drag = null;
+    const moveX = e => {
+      const { PAD } = RV.derivPlot;
+      const left = cv.getBoundingClientRect().left + cv.clientLeft + PAD.l, w = cv.clientWidth - PAD.l - PAD.r;
+      const [lo, hi] = S.domain;
+      setX(lo + Math.max(0, Math.min(1, (e.clientX - left) / Math.max(1, w))) * (hi - lo));
+    };
+    cv.addEventListener('pointerdown', e => {
+      if (e.button) return;
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, yaw: S.yaw, pitch: S.pitch };
+      cv.setPointerCapture(e.pointerId);
+      if (S.dim === '3d') { turning = true; return; }
+      setPlaying(false);
+      moveX(e);
+    });
+    cv.addEventListener('pointermove', e => {
+      if (!drag || drag.id !== e.pointerId) return;
+      if (S.dim === '2d') { moveX(e); return; }
+      S.yaw = drag.yaw + (e.clientX - drag.x) * 0.008;
+      S.pitch = Math.max(-1.25, Math.min(1.25, drag.pitch + (e.clientY - drag.y) * 0.007));
+      refresh();
+    });
+    ['pointerup', 'pointercancel'].forEach(name => cv.addEventListener(name, () => { drag = null; turning = false; }));
+    cv.addEventListener('wheel', e => {
+      if (S.dim !== '3d') return;
+      e.preventDefault();
+      S.zoom = Math.max(0.6, Math.min(2.1, S.zoom - e.deltaY * 0.001));
+      refresh();
+    }, { passive: false });
+  }
 
   // ---- Keypad ----
 
@@ -224,6 +327,38 @@
       extra);
   }
 
+  function graphCard() {
+    const btn = (id, key, fn) => h('button', { type: 'button', class: 'btn alt sm', id, onclick: fn }, T(key));
+    const pick = (id, key, change) => btn(id, key, () => { Object.assign(S, change); showView(); });
+    const leg = (k, text) => h('span', { id: 'dl-leg-' + k }, h('i', { class: 'sw ' + (k === 'tan' ? 'sw-tan' : 'dl-sw-' + k) }), text);
+    const canvas = h('canvas', { id: 'dl-canvas', class: 'dl-canvas', role: 'img', 'aria-label': T('dl.aria') });
+    wireCanvas(canvas);
+    return h('section', { class: 'card' },
+      h('div', { class: 'toolbar' },
+        pick('dl-2d', 'dl.2d', { dim: '2d' }),
+        pick('dl-3d', 'dl.3d', { dim: '3d' })),
+      h('div', { class: 'toolbar' },
+        pick('dl-split', 'dl.split', { layout: 'split' }),
+        pick('dl-overlay', 'dl.overlay', { layout: 'overlay' }),
+        pick('dl-ribbon', 'dl.ribbon', { mode3d: 'ribbon' }),
+        pick('dl-phase', 'dl.phase', { mode3d: 'phase' }),
+        btn('dl-second', 'dl.second', () => { S.second = !S.second; showView(); }),
+        btn('dl-reset', 'dl.reset', () => { Object.assign(S, VIEW3D); refresh(); })),
+      canvas,
+      h('div', { class: 'leg' }, leg('f', 'f(x)'), leg('d1', 'f′(x)'), leg('d2', 'f″(x)'), leg('tan', T('dl.leg.tan'))),
+      h('p', { class: 'mut small', id: 'dl-hint' }),
+      h('div', { class: 'sliders' },
+        h('label', {},
+          h('span', { id: 'dl-xv' }),
+          h('input', {
+            type: 'range', id: 'dl-x', min: S.domain[0], max: S.domain[1], step: 0.01, value: S.x,
+            oninput: e => { setPlaying(false); setX(Number(e.target.value)); }
+          }))),
+      h('div', { class: 'toolbar' },
+        btn('dl-play', S.playing ? 'dl.pause' : 'dl.play', () => setPlaying(!S.playing)),
+        h('div', { id: 'dl-angles', class: 'dl-angles' })));
+  }
+
   function render() {
     $('dl-body').replaceChildren(
       h('p', { class: 'lead' }, T('dl.intro')),
@@ -232,8 +367,10 @@
       h('div', { class: 'grid-3' },
         formulaCard('f', h('span', { id: 'dl-xl' }), 'dl-fv'),
         formulaCard('d1', T('dl.val.d1'), 'dl-d1v', h('p', { class: 'mut small', id: 'dl-rule' })),
-        formulaCard('d2', T('dl.val.d2'), 'dl-d2v')));
+        formulaCard('d2', T('dl.val.d2'), 'dl-d2v')),
+      graphCard());
     showFunction();
+    showView();
   }
 
   function init() {
